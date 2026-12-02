@@ -1,0 +1,975 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>2026 年 A 股走势复盘</title>
+<style>
+:root {
+  --paper: #f6f5ef;
+  --surface: #fffefa;
+  --ink: #172833;
+  --muted: #536671;
+  --line: #d9ddd6;
+  --faint: #eceee8;
+  --navy: #112a35;
+  --teal: #0f6d62;
+  --red: #a63d31;
+  --blue: #385fa6;
+  --gold: #94641e;
+  --shadow: 0 14px 34px rgba(25, 42, 45, .06);
+  font-family: "Microsoft YaHei UI", "PingFang SC", "Noto Sans CJK SC", "Segoe UI", sans-serif;
+  color: var(--ink);
+  background: var(--paper);
+  font-synthesis: none;
+}
+*, *::before, *::after { box-sizing: border-box; }
+body { margin: 0; line-height: 1.55; }
+a { color: var(--teal); text-underline-offset: 3px; }
+a:hover { text-decoration-thickness: 2px; }
+button, select { font: inherit; }
+button { color: inherit; cursor: pointer; }
+button:disabled { cursor: default; opacity: .48; }
+button:focus-visible, select:focus-visible, a:focus-visible, summary:focus-visible, canvas:focus-visible {
+  outline: 2px solid #137e76;
+  outline-offset: 3px;
+}
+h1, h2, h3, h4, p, figure, dl, dd { margin: 0; }
+h2, h3 { line-height: 1.25; }
+.numbers, time, table { font-variant-numeric: tabular-nums; }
+.layout { width: min(1380px, calc(100% - 80px)); margin-inline: auto; }
+.up { color: var(--red); }
+.down { color: var(--teal); }
+.masthead { background: var(--navy); color: #edf5f2; }
+.mast-row { display: flex; justify-content: space-between; align-items: center; gap: 16px; min-height: 52px; }
+.mast-title { font-weight: 750; letter-spacing: .09em; white-space: nowrap; font-size: 13px; }
+.masthead nav { display: flex; align-items: center; flex-wrap: wrap; column-gap: 24px; row-gap: 6px; }
+.masthead a { color: #d9e8e4; font-size: 13px; text-decoration: none; }
+.masthead a:hover { color: #fff; text-decoration: underline; }
+.hero {
+  color: #f5f5eb;
+  background:
+    linear-gradient(90deg, transparent 49px, rgba(255,255,255,.043) 50px, transparent 51px) 0 0 / 68px 100%,
+    radial-gradient(ellipse at 90% 116%, #20544f, transparent 62%),
+    #152f3b;
+  border-top: 1px solid #36505a;
+}
+.hero-grid { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(290px, .85fr); gap: clamp(30px, 6vw, 105px); align-items: center; padding-block: 38px 42px; }
+.hero-period { color: #adccc4; font-size: 13px; letter-spacing: .07em; margin-bottom: 12px; }
+.hero h1 { font-size: clamp(38px, 4.4vw, 68px); line-height: 1.15; letter-spacing: -.045em; }
+.hero p.lead { max-width: 685px; font-size: clamp(15px, 1.32vw, 19px); margin-top: 17px; line-height: 1.78; color: #dbe6e2; }
+.hero-chart { min-width: 0; border-left: 1px solid #4d6668; padding-left: 22px; }
+.hero-chart figcaption { color: #d4e5dd; font-size: 12px; }
+#hero-plot { width: 100%; height: 140px; display: block; }
+.hero-axis { display: flex; justify-content: space-between; color: #a8c7bf; font-size: 12px; }
+.headline-metrics {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr));
+  background: var(--surface); border: 1px solid var(--line); border-radius: 10px; margin-top: 18px;
+  box-shadow: var(--shadow);
+}
+.headline-metrics div { padding: 14px 18px 16px; }
+.headline-metrics div + div { border-left: 1px solid var(--line); }
+.headline-metrics dt { color: var(--muted); font-size: 12px; }
+.headline-metrics dd { font-size: clamp(22px, 2.15vw, 32px); font-weight: 750; margin: 2px 0; }
+.headline-metrics small { color: var(--muted); font-size: 11.5px; }
+.section { margin-block: 32px 42px; scroll-margin-top: 14px; }
+.section-heading { display: flex; align-items: flex-end; justify-content: space-between; gap: 14px; margin-bottom: 13px; }
+.section-heading h2 { font-size: clamp(24px, 2.5vw, 33px); letter-spacing: -.023em; }
+.section-heading p, .section-caption { font-size: 13px; color: var(--muted); }
+.shell { background: var(--surface); border: 1px solid var(--line); border-radius: 13px; box-shadow: var(--shadow); }
+.filters { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; padding: 12px 15px; border-bottom: 1px solid var(--line); }
+.filters label { font-size: 13px; display: flex; gap: 8px; align-items: center; color: var(--muted); }
+.filters select { max-width: min(300px, 66vw); color: var(--ink); border: 1px solid var(--line); border-radius: 6px; padding: 5px 7px; background: white; }
+.button {
+  border: 1px solid var(--line); border-radius: 7px; background: var(--surface);
+  padding: 5px 9px; font-size: 12px; min-height: 32px; line-height: 1.4;
+}
+.button:hover { border-color: #869794; background: #eef3ee; }
+.button[aria-pressed="true"] { background: #e5f0e9; border-color: #a3b8aa; color: #154f47; font-weight: 650; }
+.control-group { display: flex; gap: 6px; flex-wrap: wrap; }
+.dash-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(258px, .31fr); align-items: stretch; }
+.plot-panel { min-width: 0; padding: 12px 13px 0; }
+.legend { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; margin: 0 0 2px 6px; }
+.legend .button { min-height: 28px; padding: 4px 7px; display: inline-flex; gap: 5px; align-items: center; color: var(--muted); }
+.legend .button[aria-pressed="true"] { background: #f1f3ef; color: var(--ink); border-color: #bbc7be; }
+.legend .swatch { display: inline-block; width: 12px; height: 2px; border-radius: 2px; background: var(--series); }
+.legend .button[aria-pressed="false"] .swatch { opacity: .3; }
+.legend .button:disabled { opacity: 1; }
+.range-label { margin: 6px 0 1px 7px; color: var(--muted); font-size: 11.5px; }
+#main-plot { width: 100%; height: clamp(435px, 40vw, 520px); display: block; border-radius: 4px; touch-action: pan-y; }
+.readout { display: grid; grid-template-columns: .87fr 1.13fr 1.26fr 1fr 1fr; gap: 5px; padding: 7px 7px 11px; border-top: 1px solid var(--faint); }
+.readout dt { font-size: 10.75px; color: var(--muted); }
+.readout dd { font-size: 13px; font-weight: 700; }
+.inspector { border-left: 1px solid var(--line); background: #f7f8f2; padding: 17px 16px 14px; min-width: 0; }
+.inspector-top { display: flex; flex-wrap: wrap; gap: 5px 9px; align-items: center; margin-bottom: 10px; }
+.kind { display: inline-block; padding: 2px 7px; border-radius: 5px; background: #e4ece9; color: #235548; font-size: 11px; font-weight: 750; white-space: nowrap; }
+.kind.overseas { color: #76541e; background: #f1e8d6; }
+.kind.market { color: #3f567d; background: #e6ebf5; }
+.inspector time { color: #62747a; font-size: 12px; }
+.inspector h3 { font-size: 22px; margin-bottom: 11px; }
+.inspector h4 { font-size: 12px; color: #34545c; margin-top: 12px; }
+.inspector p { color: #314850; font-size: 13px; margin-top: 3px; line-height: 1.6; }
+.inspector .references { margin-top: 12px; }
+.inspector .button { margin-top: 10px; }
+.references { font-size: 12px; color: var(--muted); line-height: 1.55; }
+.references a { display: inline-block; margin: 0 8px 4px 0; }
+.event-pane { border-top: 1px solid var(--line); padding: 12px 14px 13px; }
+.event-toolbar { display: flex; justify-content: space-between; gap: 10px; align-items: center; flex-wrap: wrap; margin-bottom: 8px; }
+.event-toolbar h3 { font-size: 15px; }
+.event-list { display: flex; flex-wrap: nowrap; overflow-x: auto; gap: 7px; padding: 4px 3px 9px; scrollbar-color: #b4c0b8 transparent; scrollbar-width: thin; }
+.event-card { text-align: left; flex: 0 0 147px; background: var(--surface); border: 1px solid var(--line); border-left: 3px solid #6f9c93; border-radius: 7px; min-height: 63px; padding: 4px 8px 5px; }
+.event-card.overseas { border-left-color: #bd9760; }
+.event-card.market { border-left-color: #8193b8; }
+.event-card span { color: var(--muted); display: block; font-size: 11px; line-height: 1.3; }
+.event-card strong { font-size: 12px; display: block; line-height: 1.45; padding-top: 3px; }
+.event-card:hover, .event-card[aria-pressed="true"] { background: #edf1eb; border-color: #91a89c; }
+.event-card[aria-pressed="true"] { box-shadow: inset 0 0 0 1px #91a89c; }
+.method-line { border-top: 1px solid var(--faint); color: var(--muted); padding: 9px 14px; font-size: 11.5px; }
+.phase-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 11px; }
+.phase-card { padding: 14px 16px; background: var(--surface); border: 1px solid var(--line); border-top: 3px solid #b8a185; border-radius: 8px; min-width: 0; }
+.phase-card.up { color: var(--ink); border-top-color: #c06d5b; }
+.phase-card.down { color: var(--ink); border-top-color: #478777; }
+.phase-card.rebound { border-top-color: #7293ba; }
+.phase-card header { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; margin-bottom: 7px; }
+.phase-card .period { font-size: 11.5px; font-weight: 700; color: var(--muted); letter-spacing: .02em; }
+.phase-card h3 { font-size: 18px; margin-top: 3px; }
+.phase-card p { color: #324952; font-size: 13.5px; }
+.phase-card .test { margin-top: 7px; }
+.phase-card .test b { color: #233d46; }
+.phase-stats, .sector-row { display: flex; flex-wrap: wrap; column-gap: 10px; row-gap: 3px; font-size: 12px; color: var(--muted); }
+.phase-stats { margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--faint); }
+.sector-row { margin-top: 4px; }
+.phase-card .references { margin-top: 5px; }
+.policy-grid, .price-cases { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 11px; }
+.policy-grid article, .price-cases article { padding: 14px 15px; border: 1px solid var(--line); background: var(--surface); border-radius: 8px; }
+.policy-grid h3, .price-cases h3 { font-size: 17px; margin-bottom: 6px; }
+.policy-grid p, .price-cases p { font-size: 13px; color: #324952; }
+.policy-grid .references, .price-cases .button { margin-top: 8px; }
+.policy-grid .policy-number { color: #24564f; font-size: 23px; letter-spacing: -.025em; font-weight: 750; margin-bottom: 3px; }
+.price-cases .case-numbers { color: #385560; margin-bottom: 5px; font-size: 12px; font-weight: 650; }
+.synthesis { margin-top: 11px; padding: 12px 15px; border-left: 3px solid #7a9891; background: #eaf0e9; border-radius: 0 6px 6px 0; font-size: 13.5px; color: #24434a; }
+.scroll-table { overflow: auto; border-radius: 9px; border: 1px solid var(--line); background: var(--surface); }
+table { border-collapse: collapse; width: 100%; white-space: nowrap; font-size: 13px; }
+table :is(th,td) { padding: 9px 12px; text-align: right; border-bottom: 1px solid var(--faint); }
+table :is(th,td):first-child { text-align: left; }
+thead th { color: #354f58; background: #edf1ea; font-size: 12px; }
+tbody th { font-weight: 640; }
+tbody tr:last-child :is(td,th) { border-bottom: none; }
+.month-button { border: none; background: transparent; color: #1b6157; text-decoration: underline; text-underline-offset: 3px; padding: 1px 0; }
+.month-note { margin-top: 8px; }
+.method-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+details { padding: 11px 14px; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; color: #314a53; font-size: 13px; }
+details p { margin-top: 8px; }
+summary { cursor: pointer; font-weight: 700; color: var(--ink); }
+.source-list { margin: 8px 0 0; padding-left: 1.35em; }
+.source-list li { margin-bottom: 5px; }
+.foot { border-top: 1px solid var(--line); padding: 13px 0 22px; color: var(--muted); font-size: 12px; }
+.skip { position: absolute; left: 8px; top: -100px; z-index: 10; background: white; padding: 8px; }
+.skip:focus { top: 8px; }
+@media (max-width: 1050px) {
+  .layout { width: calc(100% - 44px); }
+  .dash-grid { grid-template-columns: minmax(0, 1fr) 252px; }
+}
+@media (max-width: 820px) {
+  .hero-grid { grid-template-columns: 1fr; gap: 20px; padding-block: 28px; }
+  .hero-chart { padding-left: 0; border-left: 0; }
+  #hero-plot { height: 110px; }
+  .dash-grid { grid-template-columns: 1fr; }
+  .inspector { border-left: none; border-top: 1px solid var(--line); }
+  .readout { padding-top: 5px; }
+  .policy-grid, .price-cases { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 540px) {
+  .layout { width: calc(100% - 24px); }
+  .mast-row { align-items: flex-start; flex-direction: column; gap: 5px; padding-block: 8px; }
+  .masthead nav { gap: 4px 13px; }
+  .hero h1 { font-size: 37px; }
+  .hero p.lead { margin-top: 10px; font-size: 15px; }
+  .headline-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 10px; }
+  .headline-metrics div { padding: 9px 11px; }
+  .headline-metrics div:nth-child(3) { border-left: 0; }
+  .headline-metrics div:nth-child(n+3) { border-top: 1px solid var(--line); }
+  .section-heading { align-items: flex-start; flex-direction: column; gap: 5px; }
+  .filters, .inspector { padding: 10px; }
+  .event-pane { padding: 10px 8px; }
+  .plot-panel { padding-inline: 4px; }
+  .readout { grid-template-columns: repeat(3, 1fr); gap: 5px 7px; }
+  #main-plot { height: 402px; }
+  .phase-grid, .policy-grid, .price-cases, .method-grid { grid-template-columns: 1fr; }
+}
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+@media print {
+  body { background: #fff; }
+  .layout { width: 100%; }
+  .hero, .masthead { background: #fff; color: #152e39; }
+  .hero p.lead, .hero-period { color: #274d56; }
+  .masthead nav, .hero-chart, .event-pane, .filters, .phase-card button, .price-cases button, .skip { display: none; }
+  .hero-grid, .dash-grid { display: block; }
+  .inspector { border-left: 0; }
+  .phase-card, .policy-grid article, .price-cases article, table tr { break-inside: avoid; }
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#replay">跳到行情图</a>
+<header class="masthead">
+  <div class="layout mast-row">
+    <span class="mast-title">A 股市场复盘</span>
+    <nav aria-label="报告目录">
+      <a href="#replay">日线回放</a>
+      <a href="#phases">趋势阶段</a>
+      <a href="#volume">量价样本</a>
+      <a href="#policy">政策与资金</a>
+      <a href="#months">逐月对照</a>
+    </nav>
+  </div>
+</header>
+<div class="hero">
+  <div class="layout hero-grid">
+    <div>
+      <p class="hero-period numbers" id="hero-period">2026 年初至 12 月 2 日收盘</p>
+      <h1>2026 年 A 股走势复盘</h1>
+      <p class="lead">春季主升在 5 月开始分化，7 月科技补跌后转为普遍下跌。8–9 月多次回升，11 月底稳市政策密集发布，市场放量反弹，中期参与度仍在低位。</p>
+    </div>
+    <figure class="hero-chart">
+      <figcaption>同花顺全 A · 相对 2025 年末</figcaption>
+      <canvas id="hero-plot" role="img" aria-label="同花顺全 A 年内路径，标注五月高点和十一月低点"></canvas>
+      <div class="hero-axis numbers"><span>年初</span><span id="hero-a-date">12 月 1 日</span></div>
+    </figure>
+  </div>
+</div>
+<main class="layout">
+  <noscript>
+    <p class="synthesis">启用浏览器的 JavaScript 即可查看内嵌图表。行情截至 2026 年 12 月 2 日收盘。上证指数收于 3,667.76 点，年内下跌 7.59%。同花顺全 A 截至 12 月 1 日，5 月 13 日收盘高点至 11 月 26 日收盘低点回撤 31.44%。</p>
+  </noscript>
+  <dl id="hero-metrics" class="headline-metrics numbers" aria-label="年度关键数据"></dl>
+
+  <section id="replay" class="section">
+    <div class="section-heading">
+      <h2>日线回放</h2>
+      <p>按阶段缩放，点选节点核对当日量价和事件原文</p>
+    </div>
+    <div class="shell">
+      <div class="filters">
+        <label for="window">观察区间 <select id="window" aria-label="观察区间"></select></label>
+        <div id="modes" class="control-group" role="group" aria-label="底图指标">
+          <button type="button" class="button" data-mode="breadth" aria-pressed="true">市场广度</button>
+          <button type="button" class="button" data-mode="extremes" aria-pressed="false">新高与新低</button>
+          <button type="button" class="button" data-mode="margin" aria-pressed="false">融资余额</button>
+        </div>
+      </div>
+      <div class="dash-grid">
+        <div class="plot-panel">
+          <div id="index-legend" class="legend" role="group" aria-label="指数显示"></div>
+          <p id="range-label" class="range-label"></p>
+          <canvas id="main-plot" tabindex="0" aria-label="价格、成交额和底图指标。按左右方向键逐日查看，Enter 键定位至当天事件。" aria-describedby="chart-note"></canvas>
+          <dl id="readout" class="readout numbers" aria-label="选中交易日行情"></dl>
+        </div>
+        <article id="inspector" class="inspector" aria-label="节点解读" aria-live="polite"></article>
+      </div>
+      <div class="event-pane">
+        <div class="event-toolbar">
+          <h3>关键节点</h3>
+          <div id="categories" class="control-group" role="group" aria-label="筛选事件">
+            <button type="button" class="button" data-category="all" aria-pressed="true">全部</button>
+            <button type="button" class="button" data-category="policy" aria-pressed="false">国内政策</button>
+            <button type="button" class="button" data-category="overseas" aria-pressed="false">外部事件</button>
+            <button type="button" class="button" data-category="market" aria-pressed="false">盘面转折</button>
+          </div>
+        </div>
+        <div id="event-list" class="event-list" aria-label="按时间排序的事件"></div>
+      </div>
+      <p id="chart-note" class="method-line">横轴按交易日等距。成交额柱按全 A 涨跌着色，缺全 A 时按上证涨跌着色。成交额虚线为此前 20 个交易日均值。B20 / B60 为样本中站上 20 / 60 日线的比例。</p>
+    </div>
+  </section>
+
+  <section id="phases" class="section">
+    <div class="section-heading">
+      <h2>主趋势与次级波动</h2>
+      <p>用全 A 划分波段，用宽基、成长、行业和广度互证</p>
+    </div>
+    <div id="phase-grid" class="phase-grid"></div>
+  </section>
+
+  <section id="volume" class="section">
+    <div class="section-heading">
+      <h2>量价怎样确认走势</h2>
+      <p>成交额同时受买卖双方影响，结合价格进展和个股覆盖面解读</p>
+    </div>
+    <div id="price-cases" class="price-cases"></div>
+  </section>
+
+  <section id="policy" class="section">
+    <div class="section-heading">
+      <h2>政策与资金如何传到盘面</h2>
+      <p>公告、生效和市场成交按各自日期对照</p>
+    </div>
+    <div id="policy-grid" class="policy-grid"></div>
+    <p class="synthesis">4 月先出现放量普涨，随后全 A、上证和中证 1000 收复前期高区，于 5 月 13 日同创年内收盘高点。11 月末也出现放量普涨，12 月 2 日 B60 仍约 18%，全 A 截至 12 月 1 日仍在向下的 60 日线下方。两段行情的差别体现在后续高低点结构，以及修复能否扩散至更多股票。</p>
+  </section>
+
+  <section id="months" class="section">
+    <div class="section-heading"><h2>逐月对照</h2><p>选择月份查看当月完整路径</p></div>
+    <div class="scroll-table" tabindex="0" role="region" aria-label="可横向滚动的月度行情">
+      <table>
+        <thead><tr>
+          <th scope="col">月份</th><th scope="col">同花顺全 A</th><th scope="col">上证指数</th>
+          <th scope="col">沪深 300</th><th scope="col">中证 1000</th><th scope="col">创业板指</th>
+          <th scope="col">科创综指</th><th scope="col">日均额 · 万亿元</th><th scope="col">期末 B60</th>
+        </tr></thead>
+        <tbody id="month-rows"></tbody>
+      </table>
+    </div>
+    <p id="month-note" class="section-caption month-note"></p>
+  </section>
+
+  <section id="sources" class="section">
+    <div class="section-heading"><h2>数据口径与来源</h2></div>
+    <div class="method-grid">
+      <details open>
+        <summary>行情、复权与分段</summary>
+        <div id="method-data"></div>
+      </details>
+      <details>
+        <summary>政策及事件原文</summary>
+        <ol id="source-list" class="source-list"></ol>
+      </details>
+    </div>
+  </section>
+</main>
+<footer class="foot"><div class="layout">A 股 2026 年内走势复盘 · 沪深市场日线 · 离线 HTML</div></footer>
+<script id="report-data" type="application/json">{"days":[{"d":"2025-12-31","p":[1899.922,3968.8401,4629.9395,7595.2845,3203.1717,1636.7032],"r":[0.0,0.0,0.0,0.0,0.0,0.0],"chg":[0.1241,0.0939,-0.4588,-0.0265,-1.2252,-0.3577],"ma20":-1.5968,"ma60":-1.5317,"ma60p":-1.8667,"v":2.0451,"vr":1.0963,"up":2360,"down":2608,"n":5171,"adv":45.6391,"b20":53.4182,"b60":40.9263,"n20":5105,"n60":5031,"nh":246,"nl":208,"margin":2.516188,"marginBuy":2169.681},{"d":"2026-01-05","p":[1931.513,4023.4167,4717.7457,7753.88,3294.5513,1695.8389],"r":[1.6628,1.3751,1.8965,2.0881,2.8528,3.6131],"chg":[1.6628,1.3751,1.8965,2.0881,2.8528,3.6131],"ma20":-1.3612,"ma60":-1.4725,"ma60p":-1.9032,"v":2.5461,"vr":1.3513,"up":3959,"down":1111,"n":5171,"adv":76.5616,"b20":70.051,"b60":48.797,"n20":5102,"n60":5029,"nh":310,"nl":20,"margin":2.535284,"marginBuy":2894.7842},{"d":"2026-01-06","p":[1957.01,4083.6672,4790.6938,7864.9034,3319.2914,1720.4057],"r":[3.0048,2.8932,3.4721,3.5498,3.6251,5.1141],"chg":[1.3201,1.4975,1.5462,1.4318,0.7509,1.4487],"ma20":-1.1266,"ma60":-1.3855,"ma60p":-1.8951,"v":2.8063,"vr":1.451,"up":3844,"down":1201,"n":5173,"adv":74.3089,"b20":80.1528,"b60":55.5776,"n20":5104,"n60":5029,"nh":434,"nl":9,"margin":2.55402,"marginBuy":3266.6052},{"d":"2026-01-07","p":[1961.467,4085.7723,4776.6658,7906.4197,3329.6926,1746.7234],"r":[3.2393,2.9463,3.1691,4.0964,3.9499,6.7221],"chg":[0.2277,0.0515,-0.2928,0.5279,0.3134,1.5297],"ma20":-0.9251,"ma60":-1.2895,"ma60p":-1.8679,"v":2.854,"vr":1.4355,"up":2078,"down":3003,"n":5174,"adv":40.1624,"b20":77.3359,"b60":54.9901,"n20":5105,"n60":5030,"nh":407,"nl":35,"margin":2.578985,"marginBuy":3291.8067},{"d":"2026-01-08","p":[1982.266,4082.9788,4737.6536,7971.5887,3302.3067,1766.5669],"r":[4.3341,2.8759,2.3265,4.9544,3.0949,7.9345],"chg":[1.0604,-0.0684,-0.8167,0.8243,-0.8225,1.136],"ma20":-0.6334,"ma60":-1.1577,"ma60p":-1.8514,"v":2.8002,"vr":1.3801,"up":3533,"down":1514,"n":5173,"adv":68.2969,"b20":82.8862,"b60":60.0517,"n20":5107,"n60":5029,"nh":460,"nl":17,"margin":2.594767,"marginBuy":3106.1033},{"d":"2026-01-09","p":[2008.954,4120.426,4758.9221,8129.1831,3327.8127,1803.4002],"r":[5.7388,3.8194,2.7858,7.0293,3.8912,10.1849],"chg":[1.3463,0.9172,0.4489,1.977,0.7724,2.085],"ma20":-0.2739,"ma60":-1.025,"ma60p":-1.7943,"v":3.1225,"vr":1.5057,"up":3718,"down":1272,"n":5172,"adv":71.8871,"b20":87.0229,"b60":66.3484,"n20":5109,"n60":5028,"nh":669,"nl":17,"margin":2.601487,"marginBuy":3432.6059},{"d":"2026-01-12","p":[2053.623,4165.287,4789.9155,8357.0107,3388.3407,1855.3807],"r":[8.0899,4.9497,3.4553,10.0289,5.7808,13.3609],"chg":[2.2235,1.0887,0.6513,2.8026,1.8189,2.8824],"ma20":0.27,"ma60":-0.8369,"ma60p":-1.7464,"v":3.6011,"vr":1.682,"up":3872,"down":1167,"n":5172,"adv":74.8647,"b20":89.1717,"b60":72.966,"n20":5107,"n60":5027,"nh":1022,"nl":16,"margin":2.647072,"marginBuy":4240.9092},{"d":"2026-01-13","p":[2030.416,4138.7585,4761.0324,8203.1327,3321.8886,1806.0165],"r":[6.8684,4.2813,2.8314,8.003,3.7062,10.3448],"chg":[-1.1301,-0.6369,-0.603,-1.8413,-1.9612,-2.6606],"ma20":0.7386,"ma60":-0.6326,"ma60p":-1.6898,"v":3.6508,"vr":1.6384,"up":1520,"down":3547,"n":5165,"adv":29.4288,"b20":84.8295,"b60":69.2614,"n20":5102,"n60":5023,"nh":383,"nl":28,"margin":2.65628,"marginBuy":4020.3943},{"d":"2026-01-14","p":[2044.647,4126.0932,4741.9306,8257.1716,3349.1376,1835.4106],"r":[7.6174,3.9622,2.4188,8.7144,4.5569,12.1407],"chg":[0.7009,-0.306,-0.4012,0.6588,0.8203,1.6276],"ma20":1.2543,"ma60":-0.4354,"ma60p":-1.6233,"v":3.9411,"vr":1.709,"up":2562,"down":2494,"n":5167,"adv":49.5839,"b20":82.4843,"b60":69.4008,"n20":5104,"n60":5023,"nh":563,"nl":57,"margin":2.671343,"marginBuy":4486.034},{"d":"2026-01-15","p":[2035.173,4112.6012,4751.4293,8240.7751,3367.9166,1825.3014],"r":[7.1188,3.6222,2.624,8.4986,5.1432,11.5231],"chg":[-0.4634,-0.327,0.2003,-0.1986,0.5607,-0.5508],"ma20":1.8169,"ma60":-0.274,"ma60p":-1.5752,"v":2.9053,"vr":1.2032,"up":2169,"down":2898,"n":5170,"adv":41.9536,"b20":79.6394,"b60":69.1557,"n20":5103,"n60":5022,"nh":372,"nl":87,"margin":2.692102,"marginBuy":3156.8879},{"d":"2026-01-16","p":[2034.111,4101.9127,4731.8728,8232.7293,3361.0167,1855.0291],"r":[7.0629,3.3529,2.2016,8.3926,4.9278,13.3394],"chg":[-0.0522,-0.2599,-0.4116,-0.0976,-0.2049,1.6286],"ma20":2.3414,"ma60":-0.1115,"ma60p":-1.5317,"v":3.0261,"vr":1.2234,"up":2251,"down":2808,"n":5172,"adv":43.5228,"b20":75.6656,"b60":68.3456,"n20":5108,"n60":5023,"nh":410,"nl":118,"margin":2.705452,"marginBuy":3344.2894},{"d":"2026-01-19","p":[2053.203,4114.0001,4734.4556,8265.6462,3337.6081,1851.0727],"r":[8.0678,3.6575,2.2574,8.826,4.197,13.0976],"chg":[0.9386,0.2947,0.0546,0.3998,-0.6965,-0.2133],"ma20":2.9045,"ma60":0.0651,"ma60p":-1.4725,"v":2.7082,"vr":1.0686,"up":3409,"down":1665,"n":5173,"adv":65.8999,"b20":81.2219,"b60":73.7356,"n20":5107,"n60":5022,"nh":541,"nl":63,"margin":2.696821,"marginBuy":2663.2204},{"d":"2026-01-20","p":[2044.144,4113.649,4718.8782,8182.7522,3277.979,1820.478],"r":[7.5909,3.6486,1.9209,7.7346,2.3354,11.2284],"chg":[-0.4412,-0.0085,-0.329,-1.0029,-1.7866,-1.6528],"ma20":3.3748,"ma60":0.223,"ma60p":-1.3855,"v":2.7776,"vr":1.0737,"up":2139,"down":2918,"n":5179,"adv":41.3014,"b20":76.8689,"b60":73.6915,"n20":5110,"n60":5025,"nh":423,"nl":39,"margin":2.683044,"marginBuy":2624.2773},{"d":"2026-01-21","p":[2059.162,4116.94,4723.0692,8247.6798,3295.5226,1862.6868],"r":[8.3814,3.7316,2.0115,8.5895,2.8831,13.8072],"chg":[0.7347,0.08,0.0888,0.7935,0.5352,2.3186],"ma20":3.853,"ma60":0.3818,"ma60p":-1.2895,"v":2.6004,"vr":0.9852,"up":2962,"down":2046,"n":5176,"adv":57.2257,"b20":77.654,"b60":74.8757,"n20":5115,"n60":5027,"nh":571,"nl":82,"margin":2.694523,"marginBuy":2590.1827},{"d":"2026-01-22","p":[2077.108,4122.576,4723.7091,8309.3456,3328.6471,1865.3434],"r":[9.326,3.8736,2.0253,9.4014,3.9172,13.9696],"chg":[0.8715,0.1369,0.0135,0.7477,1.0051,0.1426],"ma20":4.4079,"ma60":0.5557,"ma60p":-1.1577,"v":2.6915,"vr":1.0056,"up":3373,"down":1696,"n":5176,"adv":65.1662,"b20":80.3868,"b60":78.445,"n20":5119,"n60":5029,"nh":566,"nl":64,"margin":2.698557,"marginBuy":2669.5036},{"d":"2026-01-23","p":[2108.074,4136.1642,4702.4966,8470.7438,3349.5034,1899.7768],"r":[10.9558,4.2159,1.5671,11.5264,4.5683,16.0734],"chg":[1.4908,0.3296,-0.4491,1.9424,0.6266,1.846],"ma20":4.986,"ma60":0.7477,"ma60p":-1.025,"v":3.085,"vr":1.1358,"up":3707,"down":1336,"n":5177,"adv":71.6052,"b20":84.8077,"b60":82.3857,"n20":5121,"n60":5030,"nh":734,"nl":49,"margin":2.697148,"marginBuy":3013.6432},{"d":"2026-01-26","p":[2084.449,4132.6052,4706.964,8365.4345,3319.1489,1857.4965],"r":[9.7123,4.1263,1.6636,10.1398,3.6207,13.4901],"chg":[-1.1207,-0.086,0.095,-1.2432,-0.9062,-2.2255],"ma20":5.4539,"ma60":0.9371,"ma60p":-0.8369,"v":3.2478,"vr":1.1698,"up":1538,"down":3547,"n":5173,"adv":29.7313,"b20":73.3203,"b60":78.5246,"n20":5120,"n60":5029,"nh":472,"nl":91,"margin":2.699103,"marginBuy":3090.59},{"d":"2026-01-27","p":[2080.933,4139.9041,4705.6918,8382.1533,3342.5991,1889.4642],"r":[9.5273,4.3102,1.6361,10.36,4.3528,15.4433],"chg":[-0.1687,0.1766,-0.027,0.1999,0.7065,1.721],"ma20":5.9142,"ma60":1.1092,"ma60p":-0.6326,"v":2.8947,"vr":1.0184,"up":1856,"down":3237,"n":5173,"adv":35.8786,"b20":67.1024,"b60":73.9467,"n20":5125,"n60":5032,"nh":397,"nl":170,"margin":2.696949,"marginBuy":2774.1792},{"d":"2026-01-28","p":[2070.034,4151.2378,4717.9914,8399.7938,3323.5619,1880.565],"r":[8.9536,4.5957,1.9018,10.5922,3.7585,14.8996],"chg":[-0.5238,0.2738,0.2614,0.2105,-0.5695,-0.471],"ma20":6.3564,"ma60":1.2595,"ma60p":-0.4354,"v":2.9651,"vr":1.0298,"up":1631,"down":3460,"n":5173,"adv":31.5291,"b20":57.4688,"b60":69.4417,"n20":5128,"n60":5033,"nh":462,"nl":187,"margin":2.7163,"marginBuy":2943.6528},{"d":"2026-01-29","p":[2055.065,4157.9845,4753.8697,8332.2067,3304.5103,1831.1039],"r":[8.1658,4.7657,2.6767,9.7024,3.1637,11.8776],"chg":[-0.7231,0.1625,0.7605,-0.8046,-0.5732,-2.6301],"ma20":6.7709,"ma60":1.4091,"ma60p":-0.274,"v":3.2297,"vr":1.1059,"up":1718,"down":3363,"n":5174,"adv":33.2045,"b20":49.0253,"b60":66.4017,"n20":5130,"n60":5033,"nh":314,"nl":146,"margin":2.713293,"marginBuy":3111.3736},{"d":"2026-01-30","p":[2048.846,4117.9476,4706.3401,8254.8603,3346.3552,1832.5588],"r":[7.8384,3.757,1.6501,8.684,4.4701,11.9665],"chg":[-0.3026,-0.9629,-0.9998,-0.9283,1.2663,0.0795],"ma20":7.1628,"ma60":1.5417,"ma60p":-0.1115,"v":2.8352,"vr":0.953,"up":2360,"down":2703,"n":5171,"adv":45.6391,"b20":45.6742,"b60":64.2289,"n20":5132,"n60":5032,"nh":268,"nl":159,"margin":2.689876,"marginBuy":2659.6486},{"d":"2026-02-02","p":[2000.28,4015.7464,4605.9799,7975.4283,3264.1109,1760.225],"r":[5.2822,1.1819,-0.5175,5.005,1.9025,7.547],"chg":[-2.3704,-2.4818,-2.1324,-3.3851,-2.4577,-3.9471],"ma20":7.3438,"ma60":1.6249,"ma60p":0.0651,"v":2.5845,"vr":0.8574,"up":738,"down":4395,"n":5173,"adv":14.2664,"b20":28.2765,"b60":52.2949,"n20":5135,"n60":5033,"nh":91,"nl":447,"margin":2.683946,"marginBuy":2410.2731},{"d":"2026-02-03","p":[2045.257,4067.7379,4660.1074,8209.101,3324.8923,1803.1426],"r":[7.6495,2.4919,0.6516,8.0815,3.8,10.1692],"chg":[2.2485,1.2947,1.1752,2.9299,1.8621,2.4382],"ma20":7.576,"ma60":1.7502,"ma60p":0.223,"v":2.5441,"vr":0.8434,"up":4583,"down":514,"n":5174,"adv":88.5775,"b20":39.1981,"b60":61.763,"n20":5138,"n60":5037,"nh":265,"nl":88,"margin":2.681052,"marginBuy":2434.8729},{"d":"2026-02-04","p":[2054.68,4102.202,4698.6832,8207.1203,3311.5148,1785.4261],"r":[8.1455,3.3602,1.4848,8.0555,3.3824,9.0867],"chg":[0.4607,0.8473,0.8278,-0.0241,-0.4023,-0.9825],"ma20":7.8213,"ma60":1.8727,"ma60p":0.3818,"v":2.4808,"vr":0.826,"up":3141,"down":1960,"n":5177,"adv":60.6722,"b20":43.9556,"b60":65.7205,"n20":5137,"n60":5038,"nh":295,"nl":48,"margin":2.667151,"marginBuy":2234.1849},{"d":"2026-02-05","p":[2036.977,4075.9167,4670.4188,8068.0767,3260.2783,1759.6806],"r":[7.2137,2.6979,0.8743,6.2248,1.7828,7.5137],"chg":[-0.8616,-0.6408,-0.6015,-1.6942,-1.5472,-1.442],"ma20":7.9653,"ma60":1.9755,"ma60p":0.5557,"v":2.176,"vr":0.7291,"up":1588,"down":3462,"n":5177,"adv":30.6741,"b20":38.3882,"b60":62.3338,"n20":5137,"n60":5039,"nh":187,"nl":81,"margin":2.655394,"marginBuy":1977.3214},{"d":"2026-02-06","p":[2041.537,4065.5834,4643.5959,8051.5742,3236.4643,1753.605],"r":[7.4537,2.4376,0.295,6.0075,1.0394,7.1425],"chg":[0.2239,-0.2535,-0.5743,-0.2045,-0.7304,-0.3453],"ma20":8.0511,"ma60":2.09,"ma60p":0.7477,"v":2.1456,"vr":0.7265,"up":2574,"down":2444,"n":5175,"adv":49.7391,"b20":38.5364,"b60":63.0336,"n20":5138,"n60":5037,"nh":184,"nl":52,"margin":2.638384,"marginBuy":1895.6065},{"d":"2026-02-09","p":[2076.926,4123.0897,4719.0559,8233.7783,3332.7695,1796.8617],"r":[9.3164,3.8865,1.9248,8.4065,4.0459,9.7854],"chg":[1.7334,1.4145,1.625,2.263,2.9756,2.4667],"ma20":8.1124,"ma60":2.2168,"ma60p":0.9371,"v":2.2493,"vr":0.7744,"up":4372,"down":717,"n":5174,"adv":84.4994,"b20":50.4868,"b60":71.3747,"n20":5136,"n60":5034,"nh":374,"nl":17,"margin":2.638782,"marginBuy":2149.5948},{"d":"2026-02-10","p":[2076.845,4128.3731,4724.2956,8250.3001,3320.537,1802.4576],"r":[9.3121,4.0196,2.038,8.624,3.664,10.1273],"chg":[-0.0039,0.1281,0.111,0.2007,-0.367,0.3114],"ma20":8.2346,"ma60":2.3507,"ma60p":1.1092,"v":2.1054,"vr":0.7421,"up":2151,"down":2884,"n":5178,"adv":41.5411,"b20":50.1557,"b60":71.5534,"n20":5138,"n60":5034,"nh":318,"nl":27,"margin":2.635049,"marginBuy":1912.941},{"d":"2026-02-11","p":[2072.941,4131.985,4713.8185,8239.513,3284.7352,1788.2174],"r":[9.1066,4.1106,1.8117,8.482,2.5463,9.2573],"chg":[-0.188,0.0875,-0.2218,-0.1307,-1.0782,-0.79],"ma20":8.309,"ma60":2.4781,"ma60p":1.2595,"v":1.9841,"vr":0.719,"up":1977,"down":3030,"n":5178,"adv":38.1808,"b20":49.1733,"b60":70.8019,"n20":5141,"n60":5038,"nh":275,"nl":35,"margin":2.619179,"marginBuy":1792.7755},{"d":"2026-02-12","p":[2072.033,4134.0178,4719.578,8314.8322,3328.0624,1816.1488],"r":[9.0588,4.1619,1.9361,9.4736,3.899,10.9638],"chg":[-0.0438,0.0492,0.1222,0.9141,1.319,1.562],"ma20":8.406,"ma60":2.6239,"ma60p":1.4091,"v":2.1415,"vr":0.8045,"up":1995,"down":3109,"n":5182,"adv":38.4986,"b20":44.3818,"b60":67.6121,"n20":5144,"n60":5042,"nh":313,"nl":104,"margin":2.620597,"marginBuy":2148.1194},{"d":"2026-02-13","p":[2058.319,4082.0726,4660.4056,8204.8294,3275.9584,1809.178],"r":[8.337,2.853,0.658,8.0253,2.2723,10.5379],"chg":[-0.6619,-1.2565,-1.2538,-1.323,-1.5656,-0.3838],"ma20":8.4698,"ma60":2.7774,"ma60p":1.5417,"v":1.9825,"vr":0.7556,"up":1430,"down":3653,"n":5180,"adv":27.6062,"b20":37.1429,"b60":63.9627,"n20":5145,"n60":5042,"nh":167,"nl":159,"margin":2.564012,"marginBuy":1785.3936},{"d":"2026-02-24","p":[2085.099,4117.4089,4707.544,8299.7705,3308.2648,1798.2077],"r":[9.7466,3.7434,1.6761,9.2753,3.2809,9.8677],"chg":[1.3011,0.8656,1.0115,1.1571,0.9862,-0.6064],"ma20":8.5537,"ma60":2.967,"ma60p":1.6249,"v":2.2018,"vr":0.8562,"up":3764,"down":1344,"n":5180,"adv":72.6641,"b20":51.7965,"b60":69.4626,"n20":5149,"n60":5043,"nh":429,"nl":57,"margin":2.59775,"marginBuy":2261.5713},{"d":"2026-02-25","p":[2106.842,4147.2305,4735.8858,8426.3314,3354.819,1819.7227],"r":[10.891,4.4948,2.2883,10.9416,4.7343,11.1822],"chg":[1.0428,0.7243,0.6021,1.5249,1.4072,1.1965],"ma20":8.7187,"ma60":3.2371,"ma60p":1.7502,"v":2.4622,"vr":0.9671,"up":3540,"down":1529,"n":5177,"adv":68.3794,"b20":60.9676,"b60":72.7381,"n20":5147,"n60":5040,"nh":514,"nl":22,"margin":2.621384,"marginBuy":2458.0763},{"d":"2026-02-26","p":[2113.358,4146.6311,4726.8739,8490.6173,3344.9823,1843.2041],"r":[11.2339,4.4797,2.0936,11.788,4.4272,12.6169],"chg":[0.3093,-0.0145,-0.1903,0.7629,-0.2932,1.2904],"ma20":8.8613,"ma60":3.4899,"ma60p":1.8727,"v":2.5382,"vr":1.0031,"up":2394,"down":2670,"n":5176,"adv":46.2519,"b20":60.0972,"b60":71.2981,"n20":5145,"n60":5038,"nh":651,"nl":119,"margin":2.641397,"marginBuy":2553.3692},{"d":"2026-02-27","p":[2128.064,4162.8815,4710.6469,8560.8433,3310.3049,1849.7727],"r":[12.008,4.8891,1.7432,12.7126,3.3446,13.0182],"chg":[0.6959,0.3919,-0.3433,0.8271,-1.0367,0.3564],"ma20":8.9954,"ma60":3.7342,"ma60p":1.9755,"v":2.4871,"vr":0.9841,"up":3164,"down":1884,"n":5176,"adv":61.1283,"b20":65.3771,"b60":72.8952,"n20":5144,"n60":5036,"nh":647,"nl":63,"margin":2.643255,"marginBuy":2420.6386},{"d":"2026-03-02","p":[2092.382,4182.5909,4728.6688,8476.965,3294.1611,1827.5385],"r":[10.1299,5.3857,2.1324,11.6083,2.8406,11.6597],"chg":[-1.6767,0.4735,0.3826,-0.9798,-0.4877,-1.202],"ma20":8.9541,"ma60":3.9529,"ma60p":2.09,"v":3.0203,"vr":1.1999,"up":1103,"down":4026,"n":5175,"adv":21.314,"b20":46.9959,"b60":61.5217,"n20":5143,"n60":5034,"nh":435,"nl":446,"margin":2.647833,"marginBuy":2786.5199},{"d":"2026-03-03","p":[2025.939,4122.676,4655.8962,8142.4538,3209.4819,1729.173],"r":[6.6327,3.8761,0.5606,7.2041,0.197,5.6498],"chg":[-3.1755,-1.4325,-1.539,-3.9461,-2.5706,-5.3824],"ma20":8.8001,"ma60":4.1092,"ma60p":2.2168,"v":3.1291,"vr":1.2448,"up":549,"down":4609,"n":5177,"adv":10.6046,"b20":28.252,"b60":46.513,"n20":5143,"n60":5033,"nh":207,"nl":892,"margin":2.625356,"marginBuy":2810.26},{"d":"2026-03-04","p":[2015.306,4082.474,4602.6247,8094.5183,3164.3714,1717.9904],"r":[6.0731,2.8632,-0.59,6.5729,-1.2113,4.9665],"chg":[-0.5248,-0.9751,-1.1442,-0.5887,-1.4055,-0.6467],"ma20":8.6274,"ma60":4.2376,"ma60p":2.3507,"v":2.3655,"vr":0.9432,"up":1627,"down":3464,"n":5178,"adv":31.4214,"b20":26.944,"b60":42.7635,"n20":5144,"n60":5037,"nh":160,"nl":1013,"margin":2.617108,"marginBuy":2106.9514},{"d":"2026-03-05","p":[2039.409,4108.567,4647.6921,8171.1194,3216.9393,1748.5306],"r":[7.3417,3.5206,0.3834,7.5815,0.4298,6.8325],"chg":[1.196,0.6391,0.9792,0.9463,1.6612,1.7777],"ma20":8.5468,"ma60":4.3754,"ma60p":2.4781,"v":2.3898,"vr":0.9631,"up":3864,"down":1227,"n":5179,"adv":74.609,"b20":32.4135,"b60":48.2341,"n20":5146,"n60":5040,"nh":225,"nl":152,"margin":2.625436,"marginBuy":2273.6584},{"d":"2026-03-06","p":[2070.72,4124.194,4660.439,8248.8569,3229.3015,1763.8138],"r":[8.9897,3.9143,0.6587,8.605,0.8157,7.7663],"chg":[1.5353,0.3804,0.2743,0.9514,0.3843,0.8741],"ma20":8.588,"ma60":4.5498,"ma60p":2.6239,"v":2.2,"vr":0.897,"up":4069,"down":1051,"n":5180,"adv":78.5521,"b20":43.5095,"b60":55.223,"n20":5146,"n60":5045,"nh":363,"nl":22,"margin":2.619309,"marginBuy":2011.3735},{"d":"2026-03-09","p":[2054.901,4096.6023,4615.4551,8203.8687,3208.5818,1738.9972],"r":[8.1571,3.2191,-0.3128,8.0127,0.1689,6.25],"chg":[-0.7639,-0.669,-0.9652,-0.5454,-0.6416,-1.407],"ma20":8.604,"ma60":4.7233,"ma60p":2.7774,"v":2.6472,"vr":1.1025,"up":1375,"down":3715,"n":5183,"adv":26.529,"b20":36.9198,"b60":50.9812,"n20":5149,"n60":5045,"nh":314,"nl":225,"margin":2.619049,"marginBuy":2381.3445},{"d":"2026-03-10","p":[2091.179,4123.138,4674.7562,8350.0896,3306.1414,1791.5436],"r":[10.0666,3.8877,0.968,9.9378,3.2146,9.4605],"chg":[1.7654,0.6477,1.2848,1.7823,3.0406,3.0216],"ma20":8.8432,"ma60":4.9419,"ma60p":2.967,"v":2.3977,"vr":1.0025,"up":4302,"down":790,"n":5181,"adv":83.0342,"b20":48.6791,"b60":57.4742,"n20":5148,"n60":5044,"nh":393,"nl":10,"margin":2.628777,"marginBuy":2333.8409},{"d":"2026-03-11","p":[2090.401,4133.4331,4704.4959,8363.5262,3349.5287,1774.0261],"r":[10.0256,4.1471,1.6103,10.1147,4.5691,8.3902],"chg":[-0.0372,0.2497,0.6362,0.1609,1.3123,-0.9778],"ma20":8.962,"ma60":5.1371,"ma60p":3.2371,"v":2.5082,"vr":1.0528,"up":1926,"down":3126,"n":5184,"adv":37.1528,"b20":46.4764,"b60":56.6561,"n20":5151,"n60":5048,"nh":405,"nl":50,"margin":2.6342,"marginBuy":2424.2319},{"d":"2026-03-12","p":[2075.111,4129.1026,4687.5601,8335.9078,3317.5225,1756.1435],"r":[9.2209,4.038,1.2445,9.7511,3.5699,7.2976],"chg":[-0.7314,-0.1048,-0.36,-0.3302,-0.9555,-1.008],"ma20":9.0158,"ma60":5.304,"ma60p":3.4899,"v":2.4417,"vr":1.0256,"up":1458,"down":3633,"n":5184,"adv":28.125,"b20":40.9161,"b60":53.2871,"n20":5152,"n60":5050,"nh":380,"nl":168,"margin":2.637441,"marginBuy":2318.2398},{"d":"2026-03-13","p":[2056.838,4095.4485,4669.14,8214.2926,3310.2779,1730.7764],"r":[8.2591,3.1901,0.8467,8.1499,3.3438,5.7477],"chg":[-0.8806,-0.815,-0.393,-1.4589,-0.2184,-1.4445],"ma20":9.068,"ma60":5.4666,"ma60p":3.7342,"v":2.4001,"vr":1.009,"up":1436,"down":3606,"n":5183,"adv":27.706,"b20":36.7941,"b60":51.1775,"n20":5153,"n60":5053,"nh":221,"nl":268,"margin":2.624833,"marginBuy":2178.7075},{"d":"2026-03-16","p":[2059.312,4084.7858,4671.5591,8211.3517,3357.0219,1742.0059],"r":[8.3893,2.9214,0.8989,8.1112,4.8031,6.4338],"chg":[0.1203,-0.2604,0.0518,-0.0358,1.4121,0.6488],"ma20":9.1148,"ma60":5.6307,"ma60p":3.9529,"v":2.3251,"vr":0.9729,"up":2747,"down":2301,"n":5182,"adv":53.0104,"b20":35.979,"b60":50.7717,"n20":5153,"n60":5054,"nh":203,"nl":131,"margin":2.634554,"marginBuy":2227.1634},{"d":"2026-03-17","p":[2021.438,4049.9073,4637.4392,8019.8569,3280.0589,1699.0511],"r":[6.3958,2.0426,0.162,5.5899,2.4003,3.8094],"chg":[-1.8392,-0.8539,-0.7304,-2.3321,-2.2926,-2.4658],"ma20":8.9688,"ma60":5.7837,"ma60p":4.1092,"v":2.2077,"vr":0.9203,"up":822,"down":4289,"n":5180,"adv":15.8687,"b20":25.5674,"b60":42.7271,"n20":5155,"n60":5053,"nh":109,"nl":453,"margin":2.62555,"marginBuy":1987.1942},{"d":"2026-03-18","p":[2041.568,4062.9844,4658.3324,8096.5948,3346.3651,1729.1176],"r":[7.4554,2.3721,0.6132,6.6003,4.4704,5.6464],"chg":[0.9958,0.3229,0.4505,0.9568,2.0215,1.7696],"ma20":8.8759,"ma60":5.9497,"ma60p":4.2376,"v":2.0459,"vr":0.8536,"up":3433,"down":1658,"n":5180,"adv":66.2741,"b20":29.7517,"b60":45.7765,"n20":5156,"n60":5055,"nh":144,"nl":174,"margin":2.628124,"marginBuy":1920.1994},{"d":"2026-03-19","p":[1991.848,4006.5523,4583.2511,7909.2343,3309.1033,1689.3415],"r":[4.8384,0.9502,-1.0084,4.1335,3.3071,3.2161],"chg":[-2.4354,-1.3889,-1.6118,-2.3141,-1.1135,-2.3004],"ma20":8.6625,"ma60":6.0753,"ma60p":4.3754,"v":2.1108,"vr":0.8818,"up":492,"down":4669,"n":5180,"adv":9.4981,"b20":19.3836,"b60":34.2496,"n20":5159,"n60":5057,"nh":85,"nl":981,"margin":2.623835,"marginBuy":1912.4437},{"d":"2026-03-20","p":[1946.872,3957.0527,4567.0179,7783.4345,3352.1026,1669.9848],"r":[2.4712,-0.297,-1.359,2.4772,4.6495,2.0335],"chg":[-2.258,-1.2355,-0.3542,-1.5905,1.2994,-1.1458],"ma20":8.3331,"ma60":6.1854,"ma60p":4.5498,"v":2.2866,"vr":0.9527,"up":620,"down":4531,"n":5181,"adv":11.9668,"b20":14.5017,"b60":26.4386,"n20":5158,"n60":5057,"nh":81,"nl":1633,"margin":2.60657,"marginBuy":2069.6559},{"d":"2026-03-23","p":[1846.705,3813.2829,4417.9971,7409.1068,3235.2207,1587.6757],"r":[-2.801,-3.9195,-4.5776,-2.4512,1.0005,-2.9955],"chg":[-5.145,-3.6333,-3.263,-4.8093,-3.4868,-4.9287],"ma20":7.7762,"ma60":6.1958,"ma60p":4.7233,"v":2.4312,"vr":1.0099,"up":291,"down":4886,"n":5183,"adv":5.6145,"b20":7.6759,"b60":15.9028,"n20":5159,"n60":5062,"nh":48,"nl":2729,"margin":2.595171,"marginBuy":2096.6445},{"d":"2026-03-24","p":[1909.059,3881.2797,4474.7224,7600.8569,3251.5453,1639.056],"r":[0.4809,-2.2062,-3.3525,0.0734,1.5102,0.1438],"chg":[3.3765,1.7832,1.284,2.588,0.5046,3.2362],"ma20":7.313,"ma60":6.257,"ma60p":4.9419,"v":2.0827,"vr":0.8572,"up":4866,"down":299,"n":5181,"adv":93.9201,"b20":12.6843,"b60":21.1816,"n20":5156,"n60":5061,"nh":102,"nl":59,"margin":2.588296,"marginBuy":1798.022},{"d":"2026-03-25","p":[1946.105,3931.8375,4537.4656,7751.1809,3316.9714,1668.0798],"r":[2.4308,-0.9323,-1.9973,2.0525,3.5527,1.9171],"chg":[1.9405,1.3026,1.4022,1.9777,2.0122,1.7708],"ma20":6.89,"ma60":6.3278,"ma60p":5.1371,"v":2.1796,"vr":0.8992,"up":4615,"down":521,"n":5182,"adv":89.0583,"b20":17.7007,"b60":25.5332,"n20":5158,"n60":5064,"nh":162,"nl":27,"margin":2.591469,"marginBuy":2057.3152},{"d":"2026-03-26","p":[1917.194,3889.0835,4477.5343,7639.3762,3272.488,1637.5679],"r":[0.9091,-2.0096,-3.2917,0.5805,2.164,0.0528],"chg":[-1.4856,-1.0874,-1.3208,-1.4424,-1.3411,-1.8292],"ma20":6.3737,"ma60":6.3627,"ma60p":5.304,"v":1.9435,"vr":0.8065,"up":877,"down":4235,"n":5181,"adv":16.9272,"b20":15.5487,"b60":23.2196,"n20":5158,"n60":5069,"nh":120,"nl":250,"margin":2.590605,"marginBuy":1756.5389},{"d":"2026-03-27","p":[1944.145,3913.7238,4502.5698,7746.3131,3295.8804,1662.7193],"r":[2.3276,-1.3887,-2.751,1.9885,2.8943,1.5895],"chg":[1.4058,0.6336,0.5591,1.3998,0.7148,1.5359],"ma20":5.8897,"ma60":6.431,"ma60p":5.4666,"v":1.8531,"vr":0.7786,"up":4156,"down":958,"n":5177,"adv":80.2782,"b20":19.9845,"b60":25.5869,"n20":5154,"n60":5069,"nh":142,"nl":46,"margin":2.582693,"marginBuy":1654.9114},{"d":"2026-03-30","p":[1949.135,3923.2869,4491.95,7767.9301,3273.3551,1659.7369],"r":[2.5903,-1.1478,-2.9804,2.2731,2.1911,1.4073],"chg":[0.2567,0.2443,-0.2359,0.2791,-0.6834,-0.1794],"ma20":5.5127,"ma60":6.4843,"ma60p":5.6307,"v":1.9157,"vr":0.8158,"up":2806,"down":2230,"n":5174,"adv":54.2327,"b20":22.7873,"b60":26.4311,"n20":5152,"n60":5066,"nh":123,"nl":164,"margin":2.590495,"marginBuy":1729.1454},{"d":"2026-03-31","p":[1921.168,3891.8605,4450.0493,7619.8503,3184.9524,1618.5782],"r":[1.1183,-1.9396,-3.8854,0.3234,-0.5688,-1.1074],"chg":[-1.4348,-0.801,-0.9328,-1.9063,-2.7007,-2.4798],"ma20":5.237,"ma60":6.497,"ma60p":5.7837,"v":1.9924,"vr":0.8689,"up":903,"down":4192,"n":5179,"adv":17.4358,"b20":18.1006,"b60":22.3648,"n20":5149,"n60":5066,"nh":79,"nl":397,"margin":2.582338,"marginBuy":1786.2555},{"d":"2026-04-01","p":[1953.273,3948.5521,4526.0668,7764.1525,3247.5229,1674.1932],"r":[2.8081,-0.5112,-2.2435,2.2233,1.3846,2.2906],"chg":[1.6711,1.4567,1.7082,1.8938,1.9646,3.436],"ma20":5.0737,"ma60":6.5385,"ma60p":5.9497,"v":2.0122,"vr":0.8998,"up":4228,"down":853,"n":5182,"adv":81.5901,"b20":24.1989,"b60":25.641,"n20":5149,"n60":5070,"nh":110,"nl":39,"margin":2.583045,"marginBuy":1879.648},{"d":"2026-04-02","p":[1924.027,3919.2852,4478.9141,7623.4168,3172.6494,1631.3192],"r":[1.2687,-1.2486,-3.2619,0.3704,-0.9529,-0.329],"chg":[-1.4973,-0.7412,-1.0418,-1.8126,-2.3056,-2.5609],"ma20":4.7701,"ma60":6.5578,"ma60p":6.0753,"v":1.8428,"vr":0.8306,"up":894,"down":4237,"n":5182,"adv":17.252,"b20":20.5128,"b60":22.5552,"n20":5148,"n60":5072,"nh":95,"nl":473,"margin":2.572056,"marginBuy":1624.0356},{"d":"2026-04-03","p":[1882.979,3880.0967,4440.7889,7536.5999,3149.5962,1631.6664],"r":[-0.8918,-2.236,-4.0854,-0.7726,-1.6726,-0.3077],"chg":[-2.1334,-0.9999,-0.8512,-1.1388,-0.7266,0.0213],"ma20":4.276,"ma60":6.545,"ma60p":6.1854,"v":1.6563,"vr":0.7559,"up":698,"down":4461,"n":5183,"adv":13.4671,"b20":15.4563,"b60":17.4256,"n20":5150,"n60":5073,"nh":75,"nl":1106,"margin":2.554722,"marginBuy":1499.2878},{"d":"2026-04-07","p":[1908.031,3890.1645,4440.6162,7606.0166,3160.8157,1645.5097],"r":[0.4268,-1.9823,-4.0891,0.1413,-1.3223,0.5381],"chg":[1.3304,0.2595,-0.0039,0.9211,0.3562,0.8484],"ma20":3.8895,"ma60":6.5521,"ma60p":6.1958,"v":1.6142,"vr":0.7459,"up":3804,"down":1302,"n":5181,"adv":73.4221,"b20":19.5103,"b60":19.929,"n20":5146,"n60":5073,"nh":99,"nl":276,"margin":2.558522,"marginBuy":1488.2222},{"d":"2026-04-08","p":[1982.637,3994.9975,4595.556,7955.7684,3347.61,1738.3462],"r":[4.3536,0.6591,-0.7426,4.7462,4.5092,6.2102],"chg":[3.9101,2.6948,3.4892,4.5984,5.9097,5.6418],"ma20":3.6038,"ma60":6.5969,"ma60p":6.257,"v":2.4342,"vr":1.1523,"up":4878,"down":293,"n":5186,"adv":94.0609,"b20":48.8828,"b60":28.0394,"n20":5147,"n60":5075,"nh":168,"nl":10,"margin":2.574652,"marginBuy":2414.7368},{"d":"2026-04-09","p":[1960.387,3966.1712,4566.2237,7921.4465,3323.2989,1725.0765],"r":[3.1825,-0.0672,-1.3762,4.2943,3.7503,5.3995],"chg":[-1.1222,-0.7216,-0.6383,-0.4314,-0.7262,-0.7634],"ma20":3.2617,"ma60":6.5999,"ma60p":6.3278,"v":2.1339,"vr":1.0093,"up":1115,"down":4020,"n":5187,"adv":21.496,"b20":37.7113,"b60":25.6648,"n20":5147,"n60":5077,"nh":183,"nl":53,"margin":2.582073,"marginBuy":2035.0017},{"d":"2026-04-10","p":[1978.676,3986.2247,4636.5655,7998.232,3448.787,1744.4508],"r":[4.1451,0.438,0.1431,5.3052,7.6679,6.5832],"chg":[0.9329,0.5056,1.5405,0.9693,3.776,1.1231],"ma20":3.0079,"ma60":6.615,"ma60p":6.3627,"v":2.3227,"vr":1.1084,"up":3709,"down":1362,"n":5190,"adv":71.4644,"b20":51.2337,"b60":27.6541,"n20":5147,"n60":5077,"nh":162,"nl":27,"margin":2.587404,"marginBuy":2341.6164},{"d":"2026-04-13","p":[1981.649,3988.558,4646.1546,8025.5724,3476.4396,1756.1543],"r":[4.3016,0.4968,0.3502,5.6652,8.5312,7.2983],"chg":[0.1503,0.0585,0.2068,0.3418,0.8018,0.6709],"ma20":2.81,"ma60":6.6145,"ma60p":6.431,"v":2.1502,"vr":1.029,"up":2317,"down":2720,"n":5188,"adv":44.6608,"b20":51.3991,"b60":28.2703,"n20":5146,"n60":5076,"nh":189,"nl":66,"margin":2.603417,"marginBuy":2106.0843},{"d":"2026-04-14","p":[2000.921,4026.6256,4701.2837,8144.7622,3558.5273,1793.6474],"r":[5.316,1.456,1.5409,7.2345,11.0939,9.589],"chg":[0.9725,0.9544,1.1866,1.4851,2.3613,2.135],"ma20":2.6564,"ma60":6.6074,"ma60p":6.4843,"v":2.3836,"vr":1.1476,"up":3516,"down":1505,"n":5190,"adv":67.7457,"b20":63.6805,"b60":30.7011,"n20":5146,"n60":5078,"nh":217,"nl":44,"margin":2.619762,"marginBuy":2461.8206},{"d":"2026-04-15","p":[1994.113,4027.2095,4685.2464,8106.1646,3514.9604,1799.6411],"r":[4.9576,1.4707,1.1945,6.7263,9.7337,9.9553],"chg":[-0.3402,0.0145,-0.3411,-0.4739,-1.2243,0.3342],"ma20":2.5845,"ma60":6.5552,"ma60p":6.497,"v":2.4151,"vr":1.1611,"up":1702,"down":3387,"n":5188,"adv":32.8065,"b20":62.3445,"b60":30.9041,"n20":5144,"n60":5077,"nh":169,"nl":59,"margin":2.629945,"marginBuy":2456.5356},{"d":"2026-04-16","p":[2022.46,4055.5468,4736.6077,8232.9834,3626.271,1829.6734],"r":[6.4496,2.1847,2.3039,8.396,13.2088,11.7902],"chg":[1.4215,0.7036,1.0962,1.5645,3.1668,1.6688],"ma20":2.5342,"ma60":6.5482,"ma60p":6.5385,"v":2.3415,"vr":1.1202,"up":4065,"down":1004,"n":5191,"adv":78.3086,"b20":76.3265,"b60":34.5472,"n20":5145,"n60":5080,"nh":268,"nl":24,"margin":2.640679,"marginBuy":2365.7833},{"d":"2026-04-17","p":[2030.013,4051.4254,4728.6716,8307.4361,3678.2934,1843.9306],"r":[6.8472,2.0808,2.1325,9.3762,14.8329,12.6613],"chg":[0.3735,-0.1016,-0.1675,0.9043,1.4346,0.7792],"ma20":2.6346,"ma60":6.5354,"ma60p":6.5578,"v":2.4254,"vr":1.1521,"up":2091,"down":2984,"n":5190,"adv":40.289,"b20":72.1758,"b60":34.7698,"n20":5143,"n60":5082,"nh":289,"nl":87,"margin":2.642848,"marginBuy":2464.8613},{"d":"2026-04-20","p":[2045.472,4082.1271,4757.4419,8357.8139,3677.5758,1857.4815],"r":[7.6608,2.8544,2.7539,10.0395,14.8104,13.4892],"chg":[0.7615,0.7578,0.6084,0.6064,-0.0195,0.7349],"ma20":2.8941,"ma60":6.5444,"ma60p":6.545,"v":2.5786,"vr":1.2158,"up":3197,"down":1822,"n":5185,"adv":61.6586,"b20":75.107,"b60":37.2194,"n20":5138,"n60":5078,"nh":270,"nl":63,"margin":2.671905,"marginBuy":2688.7137},{"d":"2026-04-21","p":[2039.45,4085.0766,4767.997,8351.156,3688.9372,1842.3743],"r":[7.3439,2.9287,2.9818,9.9519,15.1651,12.5662],"chg":[-0.2944,0.0723,0.2219,-0.0797,0.3089,-0.8133],"ma20":3.4013,"ma60":6.5491,"ma60p":6.5521,"v":2.4084,"vr":1.1278,"up":1916,"down":3157,"n":5190,"adv":36.9171,"b20":68.9192,"b60":37.4163,"n20":5135,"n60":5078,"nh":259,"nl":84,"margin":2.678307,"marginBuy":2340.6949},{"d":"2026-04-22","p":[2050.686,4106.2581,4799.627,8481.2397,3752.7591,1874.6008],"r":[7.9353,3.4624,3.665,11.6645,17.1576,14.5352],"chg":[0.5509,0.5185,0.6634,1.5577,1.7301,1.7492],"ma20":3.7741,"ma60":6.5469,"ma60p":6.5969,"v":2.5595,"vr":1.1992,"up":2658,"down":2390,"n":5189,"adv":51.2237,"b20":67.407,"b60":39.1416,"n20":5133,"n60":5079,"nh":354,"nl":137,"margin":2.691969,"marginBuy":2625.8606},{"d":"2026-04-23","p":[2026.043,4093.2501,4786.3273,8362.7402,3720.2474,1840.6018],"r":[6.6382,3.1347,3.3778,10.1044,16.1426,12.4579],"chg":[-1.2017,-0.3168,-0.2771,-1.3972,-0.8663,-1.8137],"ma20":3.9844,"ma60":6.531,"ma60p":6.5999,"v":2.8043,"vr":1.2994,"up":1304,"down":3797,"n":5187,"adv":25.1398,"b20":57.0955,"b60":36.3475,"n20":5130,"n60":5076,"nh":197,"nl":256,"margin":2.695768,"marginBuy":2822.3271},{"d":"2026-04-24","p":[2015.723,4079.9004,4769.3688,8304.1412,3667.7851,1855.3282],"r":[6.095,2.7983,3.0115,9.3329,14.5048,13.3576],"chg":[-0.5094,-0.3261,-0.3543,-0.7007,-1.4102,0.8001],"ma20":4.2437,"ma60":6.4929,"ma60p":6.615,"v":2.6415,"vr":1.2065,"up":1995,"down":3085,"n":5187,"adv":38.4615,"b20":53.2579,"b60":34.9763,"n20":5126,"n60":5072,"nh":199,"nl":325,"margin":2.68453,"marginBuy":2582.6199},{"d":"2026-04-27","p":[2030.341,4086.3442,4770.9469,8338.7263,3648.788,1901.6253],"r":[6.8644,2.9607,3.0456,9.7882,13.9117,16.1863],"chg":[0.7252,0.1579,0.0331,0.4165,-0.5179,2.4954],"ma20":4.4706,"ma60":6.4519,"ma60p":6.6145,"v":2.5891,"vr":1.164,"up":3182,"down":1900,"n":5185,"adv":61.3693,"b20":58.2926,"b60":38.1912,"n20":5119,"n60":5064,"nh":257,"nl":264,"margin":2.700072,"marginBuy":2610.0509},{"d":"2026-04-28","p":[2009.096,4078.6374,4758.2083,8226.6919,3596.7118,1875.7895],"r":[5.7462,2.7665,2.7704,8.3132,12.286,14.6078],"chg":[-1.0464,-0.1886,-0.267,-1.3435,-1.4272,-1.3586],"ma20":4.6284,"ma60":6.3651,"ma60p":6.6074,"v":2.5359,"vr":1.1216,"up":1661,"down":3409,"n":5178,"adv":32.078,"b20":50.274,"b60":36.3438,"n20":5110,"n60":5049,"nh":205,"nl":472,"margin":2.700229,"marginBuy":2473.9081},{"d":"2026-04-29","p":[2034.36,4107.5144,4810.3468,8343.0651,3687.1681,1885.9106],"r":[7.076,3.4941,3.8965,9.8453,15.1099,15.2262],"chg":[1.2575,0.708,1.0958,1.4146,2.515,0.5396],"ma20":4.9262,"ma60":6.3211,"ma60p":6.5552,"v":2.5899,"vr":1.1299,"up":3731,"down":1338,"n":5152,"adv":72.4185,"b20":59.2432,"b60":40.7703,"n20":5074,"n60":5011,"nh":302,"nl":126,"margin":2.703892,"marginBuy":2622.5366},{"d":"2026-04-30","p":[2042.697,4112.1593,4807.3069,8381.9465,3677.1485,1950.4268],"r":[7.5148,3.6111,3.8309,10.3572,14.7971,19.168],"chg":[0.4098,0.1131,-0.0632,0.466,-0.2717,3.421],"ma20":5.1616,"ma60":6.2876,"ma60p":6.5482,"v":2.7406,"vr":1.1803,"up":2671,"down":2362,"n":5151,"adv":51.854,"b20":60.4291,"b60":43.1302,"n20":5034,"n60":4971,"nh":331,"nl":209,"margin":2.68715,"marginBuy":2680.8676},{"d":"2026-05-06","p":[2072.248,4160.1737,4877.0932,8574.5557,3778.1595,2023.6634],"r":[9.0702,4.8209,5.3382,12.8931,17.9506,23.6427],"chg":[1.4467,1.1676,1.4517,2.2979,2.747,3.7549],"ma20":5.5517,"ma60":6.2895,"ma60p":6.5354,"v":3.2265,"vr":1.3681,"up":3647,"down":1424,"n":5180,"adv":70.4054,"b20":66.7992,"b60":48.0072,"n20":5030,"n60":4968,"nh":496,"nl":128,"margin":2.728233,"marginBuy":3494.2975},{"d":"2026-05-07","p":[2096.528,4180.0922,4900.5098,8714.51,3833.0572,2064.0344],"r":[10.3481,5.3228,5.8439,14.7358,19.6644,26.1093],"chg":[1.1717,0.4788,0.4801,1.6322,1.453,1.9949],"ma20":6.1136,"ma60":6.3259,"ma60p":6.5444,"v":3.1436,"vr":1.295,"up":3246,"down":1801,"n":5182,"adv":62.6399,"b20":68.6606,"b60":51.5097,"n20":5032,"n60":4968,"nh":584,"nl":123,"margin":2.757723,"marginBuy":3333.3857},{"d":"2026-05-08","p":[2117.33,4179.9524,4871.9122,8741.1507,3796.1283,2038.2808],"r":[11.443,5.3192,5.2263,15.0865,18.5115,24.5358],"chg":[0.9922,-0.0033,-0.5836,0.3057,-0.9634,-1.2477],"ma20":6.6645,"ma60":6.386,"ma60p":6.5491,"v":3.0483,"vr":1.2184,"up":3375,"down":1682,"n":5180,"adv":65.1544,"b20":72.498,"b60":54.9517,"n20":5036,"n60":4968,"nh":551,"nl":63,"margin":2.773528,"marginBuy":3063.7934},{"d":"2026-05-11","p":[2137.568,4225.0207,4951.8366,8866.7792,3928.9739,2106.974],"r":[12.5082,6.4548,6.9525,16.7406,22.6589,28.7328],"chg":[0.9558,1.0782,1.6405,1.4372,3.4995,3.3702],"ma20":7.0722,"ma60":6.5064,"ma60p":6.5469,"v":3.5386,"vr":1.3749,"up":3030,"down":2024,"n":5180,"adv":58.4942,"b20":73.3267,"b60":57.6002,"n20":5035,"n60":4967,"nh":720,"nl":75,"margin":2.804081,"marginBuy":3736.1877},{"d":"2026-05-12","p":[2118.476,4214.4891,4948.0465,8821.8874,3934.882,2108.6335],"r":[11.5033,6.1894,6.8707,16.1495,22.8433,28.8342],"chg":[-0.8932,-0.2493,-0.0765,-0.5063,0.1504,0.0788],"ma20":7.4882,"ma60":6.5706,"ma60p":6.531,"v":3.2424,"vr":1.2334,"up":1276,"down":3846,"n":5179,"adv":24.638,"b20":64.5213,"b60":53.0205,"n20":5034,"n60":4966,"nh":416,"nl":234,"margin":2.820961,"marginBuy":3267.9693},{"d":"2026-05-13","p":[2137.836,4242.572,4998.3417,8955.4473,4038.3327,2150.2708],"r":[12.5223,6.897,7.957,17.908,26.0729,31.3782],"chg":[0.9139,0.6663,1.0165,1.514,2.6291,1.9746],"ma20":7.9071,"ma60":6.6436,"ma60p":6.4929,"v":3.2397,"vr":1.2069,"up":3036,"down":2008,"n":5183,"adv":58.5761,"b20":65.3426,"b60":55.1349,"n20":5035,"n60":4966,"nh":554,"nl":161,"margin":2.843886,"marginBuy":3385.3832},{"d":"2026-05-14","p":[2100.13,4177.9175,4914.5971,8778.7088,3951.1404,2099.5632],"r":[10.5377,5.268,6.1482,15.581,23.3509,28.28],"chg":[-1.7637,-1.5239,-1.6754,-1.9735,-2.1591,-2.3582],"ma20":8.2189,"ma60":6.699,"ma60p":6.4519,"v":3.3619,"vr":1.2314,"up":1010,"down":4115,"n":5183,"adv":19.4868,"b20":52.4717,"b60":49.4563,"n20":5037,"n60":4966,"nh":302,"nl":490,"margin":2.853031,"marginBuy":3448.7548},{"d":"2026-05-15","p":[2088.842,4135.3894,4859.5927,8682.6536,3929.0642,2074.7802],"r":[9.9436,4.1964,4.9602,14.3164,22.6617,26.7658],"chg":[-0.5375,-1.0179,-1.1192,-1.0942,-0.5587,-1.1804],"ma20":8.4503,"ma60":6.7405,"ma60p":6.3651,"v":3.3443,"vr":1.1984,"up":1693,"down":3404,"n":5184,"adv":32.6582,"b20":47.498,"b60":48.0169,"n20":5036,"n60":4967,"nh":286,"nl":606,"margin":2.847269,"marginBuy":3299.2635},{"d":"2026-05-18","p":[2089.054,4131.5276,4833.5237,8720.2132,3914.8753,2094.4733],"r":[9.9547,4.0991,4.3971,14.8109,22.2187,27.969],"chg":[0.0101,-0.0934,-0.5364,0.4326,-0.3611,0.9492],"ma20":8.7001,"ma60":6.7511,"ma60p":6.3211,"v":2.8936,"vr":1.0193,"up":2311,"down":2759,"n":5187,"adv":44.5537,"b20":47.053,"b60":48.1593,"n20":5039,"n60":4971,"nh":312,"nl":623,"margin":2.862838,"marginBuy":2840.5422},{"d":"2026-05-19","p":[2109.71,4169.5378,4852.8832,8808.6445,3908.4374,2149.2483],"r":[11.0419,5.0568,4.8153,15.9752,22.0177,31.3157],"chg":[0.9888,0.92,0.4005,1.0141,-0.1644,2.6152],"ma20":8.9297,"ma60":6.78,"ma60p":6.2876,"v":2.8863,"vr":1.0083,"up":3356,"down":1714,"n":5182,"adv":64.7626,"b20":50.5263,"b60":50.8355,"n20":5035,"n60":4967,"nh":407,"nl":189,"margin":2.868056,"marginBuy":2805.2028},{"d":"2026-05-20","p":[2095.853,4162.1845,4850.7,8808.9095,3921.7894,2198.8749],"r":[10.3126,4.8716,4.7681,15.9787,22.4346,34.3478],"chg":[-0.6568,-0.1764,-0.045,0.003,0.3416,2.309],"ma20":9.103,"ma60":6.8001,"ma60p":6.2895,"v":2.9534,"vr":1.022,"up":1599,"down":3532,"n":5186,"adv":30.833,"b20":44.1509,"b60":47.9871,"n20":5035,"n60":4968,"nh":401,"nl":676,"margin":2.874633,"marginBuy":2922.2695},{"d":"2026-05-21","p":[2035.364,4077.2765,4783.0976,8510.4958,3829.7786,2101.716],"r":[7.1288,2.7322,3.308,12.0497,19.5621,28.4116],"chg":[-2.8861,-2.04,-1.3937,-3.3876,-2.3461,-4.4186],"ma20":9.0764,"ma60":6.7679,"ma60p":6.3259,"v":3.4812,"vr":1.1937,"up":667,"down":4490,"n":5189,"adv":12.8541,"b20":30.8287,"b60":40.0564,"n20":5044,"n60":4968,"nh":129,"nl":1151,"margin":2.866281,"marginBuy":3459.9286},{"d":"2026-05-22","p":[2068.842,4112.8996,4845.0956,8692.6655,3938.502,2148.1831],"r":[8.8909,3.6298,4.6471,14.4482,22.9563,31.2506],"chg":[1.6448,0.8737,1.2962,2.1405,2.8389,2.2109],"ma20":9.1538,"ma60":6.7771,"ma60p":6.386,"v":2.903,"vr":0.9803,"up":3737,"down":1340,"n":5191,"adv":71.99,"b20":37.1978,"b60":44.0531,"n20":5046,"n60":4969,"nh":302,"nl":439,"margin":2.869273,"marginBuy":2907.7444},{"d":"2026-05-25","p":[2068.204,4152.5686,4921.5974,8799.3116,4021.1602,2223.6935],"r":[8.8573,4.6293,6.2994,15.8523,25.5368,35.8642],"chg":[-0.0308,0.9645,1.579,1.2269,2.0987,3.5151],"ma20":9.1999,"ma60":6.7623,"ma60p":6.5064,"v":3.2054,"vr":1.0734,"up":2121,"down":2976,"n":5191,"adv":40.8592,"b20":36.8139,"b60":43.8205,"n20":5047,"n60":4968,"nh":386,"nl":679,"margin":2.89454,"marginBuy":3496.6736},{"d":"2026-05-26","p":[2040.383,4145.373,4947.8493,8687.2528,4043.0658,2192.2165],"r":[7.393,4.448,6.8664,14.3769,26.2207,33.941],"chg":[-1.3452,-0.1733,0.5334,-1.2735,0.5448,-1.4155],"ma20":9.2376,"ma60":6.704,"ma60p":6.5706,"v":3.2434,"vr":1.0745,"up":1314,"down":3811,"n":5191,"adv":25.313,"b20":31.3403,"b60":40.2495,"n20":5051,"n60":4969,"nh":254,"nl":969,"margin":2.901881,"marginBuy":3311.2194},{"d":"2026-05-27","p":[2000.415,4093.7266,4908.1714,8546.5142,4045.7731,2136.7475],"r":[5.2893,3.1467,6.0094,12.524,26.3052,30.5519],"chg":[-1.9588,-1.2459,-0.8019,-1.6201,0.067,-2.5303],"ma20":9.1973,"ma60":6.6049,"ma60p":6.6436,"v":3.2382,"vr":1.065,"up":935,"down":4213,"n":5191,"adv":18.0119,"b20":24.8369,"b60":35.6137,"n20":5057,"n60":4970,"nh":167,"nl":1420,"margin":2.905953,"marginBuy":3272.6468},{"d":"2026-05-28","p":[2014.641,4098.6358,4914.2133,8637.743,4125.0749,2174.3327],"r":[6.0381,3.2704,6.1399,13.7251,28.7809,32.8483],"chg":[0.7112,0.1199,0.1231,1.0674,1.9601,1.759],"ma20":9.156,"ma60":6.5054,"ma60p":6.699,"v":2.9679,"vr":0.9666,"up":2748,"down":2321,"n":5191,"adv":52.9378,"b20":25.2912,"b60":36.6197,"n20":5065,"n60":4970,"nh":256,"nl":848,"margin":2.911571,"marginBuy":2969.0367},{"d":"2026-05-29","p":[1971.507,4068.5691,4892.1213,8408.7357,4037.951,2070.5816],"r":[3.7678,2.5128,5.6627,10.71,26.061,26.5093],"chg":[-2.141,-0.7336,-0.4496,-2.6512,-2.1121,-4.7716],"ma20":9.0571,"ma60":6.3994,"ma60p":6.7405,"v":3.3186,"vr":1.0743,"up":1446,"down":3672,"n":5190,"adv":27.8613,"b20":18.7045,"b60":31.0137,"n20":5079,"n60":4972,"nh":111,"nl":1184,"margin":2.882154,"marginBuy":3110.3656},{"d":"2026-06-01","p":[1992.429,4057.74,4844.2556,8345.1291,3950.9432,1992.2259],"r":[4.869,2.2399,4.6289,9.8725,23.3447,21.7219],"chg":[1.0612,-0.2662,-0.9784,-0.7564,-2.1548,-3.7842],"ma20":8.9467,"ma60":6.37,"ma60p":6.7511,"v":2.8772,"vr":0.9197,"up":3513,"down":1629,"n":5192,"adv":67.6618,"b20":21.0403,"b60":33.2729,"n20":5114,"n60":4968,"nh":112,"nl":174,"margin":2.874492,"marginBuy":2622.9082},{"d":"2026-06-02","p":[1978.104,4075.1016,4914.5591,8384.7812,4055.8709,2018.6971],"r":[4.115,2.6774,6.1474,10.3946,26.6205,23.3392],"chg":[-0.719,0.4279,1.4513,0.4752,2.6558,1.3287],"ma20":8.7767,"ma60":6.3374,"ma60p":6.78,"v":2.7926,"vr":0.8886,"up":1373,"down":3742,"n":5191,"adv":26.4496,"b20":19.7473,"b60":31.3192,"n20":5145,"n60":4965,"nh":146,"nl":765,"margin":2.875831,"marginBuy":2629.0255},{"d":"2026-06-03","p":[1969.418,4083.974,4938.8091,8432.679,4122.987,2061.0545],"r":[3.6578,2.9009,6.6711,11.0252,28.7158,25.9272],"chg":[-0.4391,0.2177,0.4934,0.5712,1.6548,2.0983],"ma20":8.5061,"ma60":6.276,"ma60p":6.8001,"v":3.13,"vr":0.9951,"up":1644,"down":3484,"n":5195,"adv":31.6458,"b20":18.5156,"b60":30.1248,"n20":5147,"n60":4966,"nh":142,"nl":1137,"margin":2.884326,"marginBuy":3176.1607},{"d":"2026-06-04","p":[1949.173,4057.7811,4904.7454,8420.0946,4088.884,2075.258],"r":[2.5923,2.241,5.9354,10.8595,27.6511,26.795],"chg":[-1.028,-0.6414,-0.6897,-0.1492,-0.8271,0.6891],"ma20":8.1183,"ma60":6.1693,"ma60p":6.7679,"v":2.7574,"vr":0.878,"up":1294,"down":3855,"n":5195,"adv":24.9086,"b20":17.8322,"b60":28.1747,"n20":5148,"n60":4969,"nh":172,"nl":1748,"margin":2.890892,"marginBuy":2770.6443},{"d":"2026-06-05","p":[1958.422,4027.7362,4816.9199,8340.9631,3957.935,2025.3826],"r":[3.0791,1.484,4.0385,9.8177,23.563,23.7477],"chg":[0.4745,-0.7404,-1.7906,-0.9398,-3.2026,-2.4033],"ma20":7.7001,"ma60":6.0847,"ma60p":6.7771,"v":3.0688,"vr":0.9832,"up":2982,"down":2091,"n":5197,"adv":57.3793,"b20":17.5694,"b60":28.8992,"n20":5151,"n60":4969,"nh":133,"nl":541,"margin":2.87685,"marginBuy":2967.6252},{"d":"2026-06-08","p":[1907.292,3959.3378,4713.6358,8081.2614,3811.7854,1955.2751],"r":[0.3879,-0.2394,1.8077,6.3984,19.0003,19.4642],"chg":[-2.6108,-1.6982,-2.1442,-3.1136,-3.6926,-3.4614],"ma20":7.0941,"ma60":5.9234,"ma60p":6.7623,"v":2.7925,"vr":0.8944,"up":665,"down":4513,"n":5198,"adv":12.7934,"b20":13.684,"b60":23.7674,"n20":5152,"n60":4969,"nh":86,"nl":2063,"margin":2.853493,"marginBuy":2487.7306},{"d":"2026-06-09","p":[1930.302,4010.0307,4801.8106,8318.6978,3961.7493,2029.9602],"r":[1.599,1.0378,3.7122,9.5245,23.6821,24.0274],"chg":[1.2064,1.2803,1.8706,2.9381,3.9342,3.8197],"ma20":6.5989,"ma60":5.7829,"ma60p":6.704,"v":2.6401,"vr":0.8558,"up":3216,"down":1842,"n":5198,"adv":61.8699,"b20":16.7604,"b60":26.2935,"n20":5155,"n60":4967,"nh":163,"nl":868,"margin":2.85713,"marginBuy":2528.3928},{"d":"2026-06-10","p":[1905.239,3993.226,4748.5932,8198.723,3854.794,2014.2027],"r":[0.2799,0.6144,2.5627,7.9449,20.343,23.0646],"chg":[-1.2984,-0.4191,-1.1083,-1.4422,-2.6997,-0.7762],"ma20":5.9868,"ma60":5.6339,"ma60p":6.6049,"v":2.619,"vr":0.8573,"up":1519,"down":3602,"n":5195,"adv":29.2397,"b20":16.2236,"b60":24.1741,"n20":5153,"n60":4964,"nh":122,"nl":1472,"margin":2.84904,"marginBuy":2391.4988},{"d":"2026-06-11","p":[1882.428,3987.015,4722.4122,8159.455,3811.246,2034.3013],"r":[-0.9208,0.4579,1.9973,7.4279,18.9835,24.2926],"chg":[-1.1973,-0.1555,-0.5513,-0.479,-1.1297,0.9978],"ma20":5.4139,"ma60":5.4809,"ma60p":6.5054,"v":2.5518,"vr":0.8439,"up":1348,"down":3773,"n":5193,"adv":25.958,"b20":15.8058,"b60":23.201,"n20":5150,"n60":4961,"nh":114,"nl":1876,"margin":2.843816,"marginBuy":2361.313},{"d":"2026-06-12","p":[1903.43,4031.513,4777.3206,8202.799,3830.353,2029.3255],"r":[0.1846,1.5791,3.1832,7.9986,19.58,23.9886],"chg":[1.1157,1.1161,1.1627,0.5312,0.5013,-0.2446],"ma20":4.9259,"ma60":5.3442,"ma60p":6.3994,"v":3.2148,"vr":1.0776,"up":3708,"down":1413,"n":5194,"adv":71.3901,"b20":19.1845,"b60":24.0976,"n20":5150,"n60":4959,"nh":91,"nl":209,"margin":2.843414,"marginBuy":2905.6355},{"d":"2026-06-15","p":[1941.59,4096.472,4891.7126,8521.233,4033.535,2128.5845],"r":[2.1931,3.2158,5.6539,12.1911,25.9232,30.0532],"chg":[2.0048,1.6113,2.3945,3.882,5.3045,4.8912],"ma20":4.5378,"ma60":5.2741,"ma60p":6.37,"v":3.031,"vr":1.0182,"up":3668,"down":1401,"n":5189,"adv":70.688,"b20":26.8131,"b60":27.7464,"n20":5143,"n60":4952,"nh":229,"nl":243,"margin":2.867474,"marginBuy":2988.1696},{"d":"2026-06-16","p":[1954.708,4091.892,4884.2322,8646.403,4102.942,2155.5691],"r":[2.8836,3.1004,5.4924,13.8391,28.09,31.7019],"chg":[0.6756,-0.1118,-0.1529,1.4689,1.7207,1.2677],"ma20":4.1299,"ma60":5.1979,"ma60p":6.3374,"v":3.0645,"vr":1.0271,"up":2626,"down":2468,"n":5194,"adv":50.5583,"b20":30.0369,"b60":29.3072,"n20":5147,"n60":4951,"nh":277,"nl":397,"margin":2.893839,"marginBuy":3187.0427},{"d":"2026-06-17","p":[1946.067,4108.0762,4931.3861,8704.4677,4167.0478,2224.7024],"r":[2.4288,3.5082,6.5108,14.6036,30.0913,35.9258],"chg":[-0.4421,0.3955,0.9654,0.6715,1.5624,3.2072],"ma20":3.7357,"ma60":5.1578,"ma60p":6.276,"v":3.0915,"vr":1.0331,"up":1596,"down":3550,"n":5190,"adv":30.7514,"b20":30.1282,"b60":29.2727,"n20":5148,"n60":4950,"nh":321,"nl":1066,"margin":2.921851,"marginBuy":3305.3932},{"d":"2026-06-18","p":[1940.605,4090.4813,4941.5986,8771.0244,4252.3903,2297.9281],"r":[2.1413,3.0649,6.7314,15.4799,32.7556,40.3998],"chg":[-0.2807,-0.4283,0.2071,0.7646,2.048,3.2915],"ma20":3.4864,"ma60":5.1523,"ma60p":6.1693,"v":3.3097,"vr":1.1034,"up":1961,"down":3142,"n":5188,"adv":37.7988,"b20":29.7124,"b60":28.2596,"n20":5146,"n60":4947,"nh":330,"nl":1154,"margin":2.934659,"marginBuy":3563.6527},{"d":"2026-06-22","p":[1953.156,4163.0965,5059.6582,8865.676,4359.392,2308.9401],"r":[2.8019,4.8945,9.2813,16.7261,36.0961,41.0726],"chg":[0.6468,1.7752,2.3891,1.0791,2.5163,0.4792],"ma20":3.1819,"ma60":5.2457,"ma60p":6.0847,"v":3.7369,"vr":1.2494,"up":2691,"down":2376,"n":5191,"adv":51.8397,"b20":32.8474,"b60":28.4674,"n20":5145,"n60":4946,"nh":353,"nl":609,"margin":2.963677,"marginBuy":3985.0373},{"d":"2026-06-23","p":[1951.608,4106.2517,4919.386,8680.0387,4192.1945,2278.7287],"r":[2.7204,3.4623,6.2516,14.2819,30.8764,39.2268],"chg":[-0.0793,-1.3654,-2.7724,-2.0939,-3.8353,-1.3085],"ma20":2.8751,"ma60":5.283,"ma60p":5.9234,"v":3.4405,"vr":1.1345,"up":2549,"down":2548,"n":5193,"adv":49.0853,"b20":34.0008,"b60":28.3202,"n20":5144,"n60":4947,"nh":182,"nl":453,"margin":2.969809,"marginBuy":3526.7171},{"d":"2026-06-24","p":[1929.271,4110.8134,4943.0197,8793.4866,4251.4244,2342.6385],"r":[1.5447,3.5772,6.7621,15.7756,32.7255,43.1315],"chg":[-1.1445,0.1111,0.4804,1.307,1.4129,2.8046],"ma20":2.5826,"ma60":5.2682,"ma60p":5.7829,"v":3.2841,"vr":1.0788,"up":1382,"down":3768,"n":5192,"adv":26.6179,"b20":31.4019,"b60":27.1533,"n20":5143,"n60":4946,"nh":275,"nl":1617,"margin":2.983459,"marginBuy":3369.7239},{"d":"2026-06-25","p":[1902.512,4120.2806,5020.1038,8825.9201,4371.9891,2391.9527],"r":[0.1363,3.8157,8.427,16.2026,36.4894,46.1446],"chg":[-1.387,0.2303,1.5595,0.3688,2.8359,2.1051],"ma20":2.325,"ma60":5.2553,"ma60p":5.6339,"v":3.594,"vr":1.1798,"up":1199,"down":3940,"n":5191,"adv":23.0977,"b20":28.049,"b60":25.6727,"n20":5141,"n60":4943,"nh":288,"nl":2057,"margin":3.000943,"marginBuy":3878.9216},{"d":"2026-06-26","p":[1854.01,4027.2648,4868.2205,8601.4075,4194.2089,2343.6595],"r":[-2.4165,1.4721,5.1465,13.2467,30.9392,43.1939],"chg":[-2.5494,-2.2575,-3.0255,-2.5438,-4.0663,-2.019],"ma20":1.9023,"ma60":5.1763,"ma60p":5.4809,"v":3.5521,"vr":1.1592,"up":756,"down":4394,"n":5193,"adv":14.5581,"b20":22.9661,"b60":22.6427,"n20":5138,"n60":4942,"nh":199,"nl":2574,"margin":2.980346,"marginBuy":3541.1517},{"d":"2026-06-29","p":[1853.574,4073.9017,4926.921,8597.8932,4216.6985,2416.6714],"r":[-2.4395,2.6472,6.4144,13.2004,31.6414,47.6548],"chg":[-0.0235,1.158,1.2058,-0.0409,0.5362,3.1153],"ma20":1.5919,"ma60":5.0924,"ma60p":5.3442,"v":3.5175,"vr":1.1371,"up":2393,"down":2689,"n":5189,"adv":46.1168,"b20":24.2159,"b60":22.2177,"n20":5133,"n60":4942,"nh":193,"nl":1383,"margin":2.971672,"marginBuy":3359.8609},{"d":"2026-06-30","p":[1876.475,4094.3972,4979.4328,8809.7859,4342.7123,2520.3566],"r":[-1.2341,3.1636,7.5486,15.9902,35.5754,53.9898],"chg":[1.2355,0.5031,1.0658,2.4645,2.9884,4.2904],"ma20":1.2867,"ma60":5.0532,"ma60p":5.2741,"v":3.2735,"vr":1.0548,"up":2902,"down":2200,"n":5186,"adv":55.9583,"b20":28.1761,"b60":24.0947,"n20":5132,"n60":4943,"nh":294,"nl":1033,"margin":2.987788,"marginBuy":3346.4569},{"d":"2026-07-01","p":[1916.412,4112.4453,4958.9773,8876.6303,4260.7208,2486.6408],"r":[0.8679,3.6183,7.1067,16.8703,33.0157,51.9299],"chg":[2.1283,0.4408,-0.4108,0.7588,-1.888,-1.3377],"ma20":1.1244,"ma60":5.0209,"ma60p":5.1979,"v":3.6597,"vr":1.1718,"up":4043,"down":1110,"n":5189,"adv":77.9148,"b20":34.3269,"b60":26.7098,"n20":5133,"n60":4942,"nh":243,"nl":82,"margin":2.997583,"marginBuy":3917.8139},{"d":"2026-07-02","p":[1902.474,4028.9038,4812.2957,8625.3336,4017.2735,2346.2761],"r":[0.1343,1.5134,3.9386,13.5617,25.4155,43.3538],"chg":[-0.7273,-2.0314,-2.9579,-2.831,-5.7138,-5.6448],"ma20":0.9482,"ma60":5.002,"ma60p":5.1578,"v":3.4503,"vr":1.0896,"up":2113,"down":2955,"n":5194,"adv":40.6816,"b20":34.5217,"b60":25.5663,"n20":5133,"n60":4944,"nh":91,"nl":176,"margin":2.991138,"marginBuy":3234.6531},{"d":"2026-07-03","p":[1924.29,4043.6432,4842.1737,8620.7886,4019.9341,2338.1344],"r":[1.2826,1.8848,4.584,13.5019,25.4986,42.8563],"chg":[1.1467,0.3658,0.6209,-0.0527,0.0662,-0.347],"ma20":0.8827,"ma60":5.0382,"ma60p":5.1523,"v":3.1822,"vr":0.9999,"up":3527,"down":1584,"n":5193,"adv":67.9184,"b20":41.4492,"b60":26.9915,"n20":5134,"n60":4946,"nh":98,"nl":81,"margin":2.971471,"marginBuy":2959.9013},{"d":"2026-07-06","p":[1900.908,4041.2382,4841.998,8472.6028,3948.86,2319.7162],"r":[0.0519,1.8242,4.5802,11.5508,23.2797,41.731],"chg":[-1.2151,-0.0595,-0.0036,-1.7189,-1.768,-0.7877],"ma20":0.7314,"ma60":5.032,"ma60p":5.2457,"v":3.0909,"vr":0.9648,"up":1817,"down":3278,"n":5194,"adv":34.9827,"b20":38.9246,"b60":25.2676,"n20":5133,"n60":4951,"nh":89,"nl":365,"margin":2.960976,"marginBuy":2809.5379},{"d":"2026-07-07","p":[1850.867,3990.2353,4792.2624,8301.8035,3911.9075,2315.5904],"r":[-2.5819,0.5391,3.5059,9.3021,22.1261,41.4789],"chg":[-2.6325,-1.2621,-1.0272,-2.0159,-0.9358,-0.1779],"ma20":0.5829,"ma60":4.9164,"ma60p":5.283,"v":2.581,"vr":0.8053,"up":639,"down":4535,"n":5194,"adv":12.3027,"b20":25.8473,"b60":21.8138,"n20":5134,"n60":4951,"nh":39,"nl":1046,"margin":2.947938,"marginBuy":2284.5123},{"d":"2026-07-08","p":[1823.146,3970.8797,4755.5338,8117.8607,3845.3513,2305.499],"r":[-4.041,0.0514,2.7127,6.8803,20.0482,40.8624],"chg":[-1.4977,-0.4851,-0.7664,-2.2157,-1.7014,-0.4358],"ma20":0.3009,"ma60":4.796,"ma60p":5.2682,"v":2.5634,"vr":0.8025,"up":1533,"down":3532,"n":5194,"adv":29.5148,"b20":21.917,"b60":18.5544,"n20":5133,"n60":4953,"nh":44,"nl":1121,"margin":2.929026,"marginBuy":2271.2698},{"d":"2026-07-09","p":[1833.237,4036.5879,4876.3125,8300.077,4018.1744,2459.3928],"r":[-3.5099,1.707,5.3213,9.2793,25.4436,50.265],"chg":[0.5535,1.6548,2.5398,2.2446,4.4943,6.6751],"ma20":0.1114,"ma60":4.6684,"ma60p":5.2553,"v":2.9135,"vr":0.9132,"up":2382,"down":2674,"n":5194,"adv":45.8606,"b20":22.1616,"b60":19.4187,"n20":5135,"n60":4954,"nh":68,"nl":871,"margin":2.925108,"marginBuy":2785.8328},{"d":"2026-07-10","p":[1849.334,3996.162,4780.7867,8198.308,3842.731,2348.7458],"r":[-2.6626,0.6884,3.2581,7.9394,19.9664,43.5047],"chg":[0.8781,-1.0015,-1.959,-1.2261,-4.3662,-4.499],"ma20":0.0243,"ma60":4.5524,"ma60p":5.1763,"v":3.3884,"vr":1.0572,"up":3512,"down":1612,"n":5194,"adv":67.6165,"b20":28.2016,"b60":18.9871,"n20":5138,"n60":4956,"nh":54,"nl":202,"margin":2.913769,"marginBuy":3203.3825},{"d":"2026-07-13","p":[1773.62,3913.794,4695.383,7787.8529,3723.5166,2246.3297],"r":[-6.6477,-1.387,1.4135,2.5354,16.2447,37.2472],"chg":[-4.0941,-2.0612,-1.7864,-5.0066,-3.1023,-4.3605],"ma20":-0.3173,"ma60":4.353,"ma60p":5.0924,"v":2.8176,"vr":0.8678,"up":780,"down":4377,"n":5197,"adv":15.0087,"b20":19.3228,"b60":14.0868,"n20":5139,"n60":4955,"nh":24,"nl":1714,"margin":2.880236,"marginBuy":2322.5261},{"d":"2026-07-14","p":[1801.196,3967.1262,4796.502,7925.1232,3851.1372,2264.3107],"r":[-5.1963,-0.0432,3.5975,4.3427,20.2289,38.3458],"chg":[1.5548,1.3627,2.1536,1.7626,3.4274,0.8005],"ma20":-0.6868,"ma60":4.1837,"ma60p":5.0532,"v":2.7038,"vr":0.8378,"up":3919,"down":1215,"n":5197,"adv":75.4089,"b20":26.7444,"b60":16.6263,"n20":5145,"n60":4956,"nh":39,"nl":380,"margin":2.869279,"marginBuy":2408.5496},{"d":"2026-07-15","p":[1805.402,3955.5781,4786.7828,7817.8313,3804.7038,2185.4178],"r":[-4.9749,-0.3342,3.3876,2.9301,18.7793,33.5256],"chg":[0.2335,-0.2911,-0.2026,-1.3538,-1.2057,-3.4842],"ma20":-1.0797,"ma60":3.9933,"ma60p":5.0209,"v":2.5709,"vr":0.8007,"up":3198,"down":1930,"n":5198,"adv":61.5237,"b20":35.1992,"b60":17.8903,"n20":5145,"n60":4958,"nh":58,"nl":451,"margin":2.857613,"marginBuy":2330.8442},{"d":"2026-07-16","p":[1794.131,3882.4126,4698.4344,7631.7622,3692.4573,2110.3568],"r":[-5.5682,-2.1777,1.4794,0.4803,15.275,28.9395],"chg":[-0.6243,-1.8497,-1.8457,-2.3801,-2.9502,-3.4346],"ma20":-1.4796,"ma60":3.7864,"ma60p":5.002,"v":2.4034,"vr":0.7543,"up":2344,"down":2695,"n":5197,"adv":45.1029,"b20":38.1341,"b60":16.2566,"n20":5145,"n60":4958,"nh":38,"nl":650,"margin":2.829026,"marginBuy":2074.63},{"d":"2026-07-17","p":[1712.337,3764.1547,4529.0953,7167.9959,3428.6298,1938.7662],"r":[-9.8733,-5.1573,-2.1781,-5.6257,7.0386,18.4556],"chg":[-4.559,-3.046,-3.6042,-6.0768,-7.145,-8.1309],"ma20":-2.0803,"ma60":3.4942,"ma60p":5.0382,"v":2.6547,"vr":0.8423,"up":405,"down":4758,"n":5195,"adv":7.796,"b20":25.1166,"b60":9.8288,"n20":5148,"n60":4965,"nh":20,"nl":1713,"margin":2.749145,"marginBuy":2059.1007},{"d":"2026-07-20","p":[1670.548,3796.2814,4598.3208,6965.3757,3443.1015,1894.6272],"r":[-12.0728,-4.3478,-0.6829,-8.2934,7.4904,15.7588],"chg":[-2.4405,0.8535,1.5285,-2.8267,0.4221,-2.2767],"ma20":-2.824,"ma60":3.1705,"ma60p":5.032,"v":2.7019,"vr":0.8663,"up":1709,"down":3415,"n":5197,"adv":32.8844,"b20":26.1932,"b60":10.9098,"n20":5154,"n60":4968,"nh":38,"nl":1968,"margin":2.68946,"marginBuy":2142.9825},{"d":"2026-07-21","p":[1694.922,3864.3671,4739.2287,7259.863,3685.9684,2060.4849],"r":[-10.7899,-2.6323,2.3605,-4.4162,15.0725,25.8924],"chg":[1.459,1.7935,3.0643,4.2279,7.0537,8.7541],"ma20":-3.4995,"ma60":2.8585,"ma60p":4.9164,"v":2.9569,"vr":0.964,"up":2871,"down":2219,"n":5198,"adv":55.2328,"b20":25.6062,"b60":11.1469,"n20":5155,"n60":4970,"nh":25,"nl":705,"margin":2.689522,"marginBuy":2670.1294},{"d":"2026-07-22","p":[1679.001,3867.0336,4717.2442,7158.7622,3566.7323,2014.1024],"r":[-11.6279,-2.5651,1.8857,-5.7473,11.35,23.0585],"chg":[-0.9393,0.069,-0.4639,-1.3926,-3.2349,-2.251],"ma20":-4.1582,"ma60":2.554,"ma60p":4.796,"v":2.6532,"vr":0.8719,"up":1432,"down":3650,"n":5198,"adv":27.5491,"b20":24.1272,"b60":11.5802,"n20":5156,"n60":4974,"nh":38,"nl":1315,"margin":2.690268,"marginBuy":2463.058},{"d":"2026-07-23","p":[1709.814,3876.7774,4728.0018,7195.4997,3575.5202,1961.7172],"r":[-10.0061,-2.3196,2.118,-5.2636,11.6244,19.8578],"chg":[1.8352,0.252,0.228,0.5132,0.2464,-2.6009],"ma20":-4.6653,"ma60":2.2857,"ma60p":4.6684,"v":2.195,"vr":0.7289,"up":3997,"down":1143,"n":5198,"adv":76.895,"b20":32.183,"b60":12.6933,"n20":5158,"n60":4979,"nh":26,"nl":116,"margin":2.680447,"marginBuy":1903.2432},{"d":"2026-07-24","p":[1664.513,3814.1978,4649.1917,6995.6931,3480.8702,1941.0701],"r":[-12.3905,-3.8964,0.4158,-7.8943,8.6695,18.5963],"chg":[-2.6495,-1.6142,-1.6669,-2.7768,-2.6472,-1.0525],"ma20":-5.164,"ma60":1.9648,"ma60p":4.5524,"v":1.9309,"vr":0.6564,"up":534,"down":4632,"n":5197,"adv":10.2752,"b20":18.4496,"b60":8.7828,"n20":5160,"n60":4987,"nh":13,"nl":976,"margin":2.658251,"marginBuy":1631.4746},{"d":"2026-07-27","p":[1714.991,3858.245,4702.4272,7228.7845,3590.7872,1989.3078],"r":[-9.7336,-2.7866,1.5656,-4.8254,12.101,21.5436],"chg":[3.0326,1.1548,1.145,3.3319,3.1577,2.4851],"ma20":-5.5287,"ma60":1.7068,"ma60p":4.353,"v":2.0765,"vr":0.7259,"up":4885,"down":268,"n":5193,"adv":94.0689,"b20":29.779,"b60":12.1473,"n20":5158,"n60":4997,"nh":24,"nl":15,"margin":2.668278,"marginBuy":1841.2704},{"d":"2026-07-28","p":[1702.6,3813.3146,4569.5235,7026.2761,3327.0298,1871.397],"r":[-10.3858,-3.9187,-1.3049,-7.4916,3.8667,14.3394],"chg":[-0.7225,-1.1645,-2.8263,-2.8014,-7.3454,-5.9272],"ma20":-5.9863,"ma60":1.4157,"ma60p":4.1837,"v":2.0256,"vr":0.7264,"up":2373,"down":2673,"n":5194,"adv":45.6873,"b20":31.9969,"b60":11.718,"n20":5163,"n60":5035,"nh":24,"nl":265,"margin":2.638518,"marginBuy":1690.4681},{"d":"2026-07-29","p":[1724.429,3828.469,4600.2624,7095.1863,3378.6964,1861.2374],"r":[-9.2369,-3.5368,-0.641,-6.5843,5.4797,13.7187],"chg":[1.2821,0.3974,0.6727,0.9807,1.5529,-0.5429],"ma20":-6.4915,"ma60":1.1365,"ma60p":3.9933,"v":2.2963,"vr":0.8424,"up":3968,"down":1173,"n":5193,"adv":76.4106,"b20":45.0745,"b60":15.6867,"n20":5167,"n60":5068,"nh":53,"nl":310,"margin":2.61297,"marginBuy":1903.7911},{"d":"2026-07-30","p":[1692.74,3804.6926,4549.7201,6900.6579,3244.6179,1755.2189],"r":[-10.9048,-4.1359,-1.7326,-9.1455,1.2939,7.2411],"chg":[-1.8377,-0.621,-1.0987,-2.7417,-3.9684,-5.6961],"ma20":-7.0435,"ma60":0.8036,"ma60p":3.7864,"v":2.3426,"vr":0.8814,"up":1636,"down":3447,"n":5197,"adv":31.4797,"b20":43.1752,"b60":16.5713,"n20":5165,"n60":5069,"nh":89,"nl":779,"margin":2.576311,"marginBuy":1929.9526},{"d":"2026-07-31","p":[1736.671,3832.2624,4588.1968,7075.5065,3343.9641,1819.9007],"r":[-8.5925,-3.4412,-0.9016,-6.8434,4.3954,11.1931],"chg":[2.5953,0.7246,0.8457,2.5338,3.0619,3.6851],"ma20":-7.5372,"ma60":0.4879,"ma60p":3.4942,"v":2.5418,"vr":0.9767,"up":4395,"down":695,"n":5197,"adv":84.568,"b20":55.7599,"b60":20.2249,"n20":5165,"n60":5068,"nh":45,"nl":15,"margin":2.580969,"marginBuy":2434.2044},{"d":"2026-08-03","p":[1757.245,3809.6629,4543.1781,7079.7761,3302.5534,1758.2103],"r":[-7.5096,-4.0107,-1.8739,-6.7872,3.1026,7.4239],"chg":[1.1847,-0.5897,-0.9812,0.0603,-1.2384,-3.3898],"ma20":-7.9153,"ma60":0.1721,"ma60p":3.1705,"v":1.9972,"vr":0.777,"up":3866,"down":1279,"n":5197,"adv":74.3891,"b20":64.9429,"b60":24.4918,"n20":5163,"n60":5067,"nh":66,"nl":115,"margin":2.572174,"marginBuy":1656.1345},{"d":"2026-08-04","p":[1790.051,3822.2846,4600.9304,7279.1927,3488.9663,1841.991],"r":[-5.7829,-3.6927,-0.6266,-4.1617,8.9222,12.5428],"chg":[1.8669,0.3313,1.2712,2.8167,5.6445,4.7651],"ma20":-8.0754,"ma60":-0.1328,"ma60p":2.8585,"v":2.2134,"vr":0.8798,"up":3406,"down":1664,"n":5197,"adv":65.5378,"b20":72.5688,"b60":26.1247,"n20":5162,"n60":5068,"nh":33,"nl":0,"margin":2.584146,"marginBuy":2104.1875},{"d":"2026-08-05","p":[1822.015,3878.4296,4658.1549,7493.0481,3535.1431,1929.9907],"r":[-4.1005,-2.278,0.6094,-1.3461,10.3638,17.9194],"chg":[1.7856,1.4689,1.2438,2.9379,1.3235,4.7774],"ma20":-8.0783,"ma60":-0.3929,"ma60p":2.554,"v":2.6594,"vr":1.0649,"up":3427,"down":1599,"n":5199,"adv":65.9165,"b20":78.9851,"b60":28.8587,"n20":5163,"n60":5073,"nh":42,"nl":2,"margin":2.596261,"marginBuy":2596.396},{"d":"2026-08-06","p":[1831.8,3900.3523,4651.3098,7530.4251,3515.5603,1954.046],"r":[-3.5855,-1.7256,0.4616,-0.8539,9.7525,19.3891],"chg":[0.537,0.5652,-0.1469,0.4988,-0.5539,1.2464],"ma20":-8.0821,"ma60":-0.6613,"ma60p":2.2857,"v":2.5286,"vr":1.0106,"up":2639,"down":2416,"n":5200,"adv":50.75,"b20":81.2548,"b60":30.14,"n20":5164,"n60":5073,"nh":41,"nl":2,"margin":2.60727,"marginBuy":2360.9262},{"d":"2026-08-07","p":[1848.095,3940.0371,4694.4365,7679.5285,3563.1165,2019.444],"r":[-2.7278,-0.7257,1.393,1.1092,11.2371,23.3849],"chg":[0.8896,1.0175,0.9272,1.98,1.3527,3.3468],"ma20":-8.0854,"ma60":-0.8824,"ma60p":1.9648,"v":2.6643,"vr":1.073,"up":2671,"down":2399,"n":5202,"adv":51.3456,"b20":86.4745,"b60":32.3547,"n20":5168,"n60":5075,"nh":74,"nl":0,"margin":2.614262,"marginBuy":2549.75},{"d":"2026-08-10","p":[1873.278,3966.5935,4702.0247,7733.8995,3537.2136,2012.3022],"r":[-1.4024,-0.0566,1.5569,1.825,10.4285,22.9485],"chg":[1.3626,0.674,0.1616,0.708,-0.727,-0.3537],"ma20":-7.8231,"ma60":-1.0715,"ma60p":1.7068,"v":2.5229,"vr":1.0312,"up":3878,"down":1253,"n":5205,"adv":74.5053,"b20":90.4661,"b60":44.0331,"n20":5171,"n60":5078,"nh":124,"nl":1,"margin":2.628293,"marginBuy":2355.2459},{"d":"2026-08-11","p":[1865.149,3934.0929,4663.7887,7698.0479,3549.1641,1989.7725],"r":[-1.8302,-0.8755,0.7311,1.353,10.8016,21.572],"chg":[-0.4339,-0.8194,-0.8132,-0.4636,0.3379,-1.1196],"ma20":-7.6548,"ma60":-1.2679,"ma60p":1.4157,"v":2.3208,"vr":0.9543,"up":1560,"down":3506,"n":5205,"adv":29.9712,"b20":88.9576,"b60":42.663,"n20":5171,"n60":5077,"nh":80,"nl":0,"margin":2.629592,"marginBuy":2168.1206},{"d":"2026-08-12","p":[1887.596,3946.6752,4690.9165,7793.7165,3602.0835,2019.7651],"r":[-0.6488,-0.5585,1.317,2.6126,12.4537,23.4045],"chg":[1.2035,0.3198,0.5817,1.2428,1.491,1.5073],"ma20":-7.4385,"ma60":-1.4628,"ma60p":1.1365,"v":2.1523,"vr":0.892,"up":3860,"down":1217,"n":5204,"adv":74.1737,"b20":90.6981,"b60":48.9077,"n20":5171,"n60":5081,"nh":92,"nl":1,"margin":2.63898,"marginBuy":2016.709},{"d":"2026-08-13","p":[1867.658,3926.9648,4663.9513,7715.8946,3586.0427,2004.581],"r":[-1.6982,-1.0551,0.7346,1.588,11.9529,22.4768],"chg":[-1.0563,-0.4994,-0.5748,-0.9985,-0.4453,-0.7518],"ma20":-7.245,"ma60":-1.6629,"ma60p":0.8036,"v":2.5508,"vr":1.0664,"up":1085,"down":4041,"n":5205,"adv":20.8453,"b20":86.3083,"b60":42.8487,"n20":5171,"n60":5083,"nh":120,"nl":4,"margin":2.641369,"marginBuy":2413.7935},{"d":"2026-08-14","p":[1869.98,3927.1764,4665.8812,7769.8204,3626.2965,2020.447],"r":[-1.576,-1.0498,0.7763,2.298,13.2096,23.4461],"chg":[0.1243,0.0054,0.0414,0.6989,1.1225,0.7915],"ma20":-6.8301,"ma60":-1.808,"ma60p":0.4879,"v":2.1427,"vr":0.8931,"up":2322,"down":2720,"n":5205,"adv":44.611,"b20":81.6741,"b60":42.3516,"n20":5173,"n60":5086,"nh":88,"nl":9,"margin":2.639529,"marginBuy":2003.3552},{"d":"2026-08-17","p":[1903.216,3982.6535,4741.0981,7968.383,3740.1568,2099.0588],"r":[0.1734,0.348,2.4009,4.9122,16.7642,28.2492],"chg":[1.7773,1.4126,1.6121,2.5556,3.1399,3.8908],"ma20":-6.2178,"ma60":-1.9533,"ma60p":0.1721,"v":2.3873,"vr":1.0058,"up":4067,"down":1000,"n":5203,"adv":78.1664,"b20":84.6288,"b60":50.9735,"n20":5172,"n60":5085,"nh":128,"nl":5,"margin":2.657294,"marginBuy":2349.2016},{"d":"2026-08-18","p":[1902.419,3990.3037,4725.8134,7945.9644,3705.5645,2104.767],"r":[0.1314,0.5408,2.0707,4.6171,15.6842,28.598],"chg":[-0.0419,0.1921,-0.3224,-0.2813,-0.9249,0.2719],"ma20":-5.6718,"ma60":-2.0987,"ma60p":-0.1328,"v":2.4006,"vr":1.0181,"up":1841,"down":3240,"n":5204,"adv":35.3766,"b20":80.8198,"b60":50.2262,"n20":5172,"n60":5085,"nh":136,"nl":11,"margin":2.662516,"marginBuy":2288.0453},{"d":"2026-08-19","p":[1823.953,3894.4224,4588.6955,7517.7684,3473.4932,1954.0227],"r":[-3.9985,-1.875,-0.8908,-1.0206,8.4392,19.3877],"chg":[-4.1245,-2.4029,-2.9015,-5.3888,-6.2628,-7.162],"ma20":-5.2903,"ma60":-2.2886,"ma60p":-0.3929,"v":2.5109,"vr":1.0776,"up":421,"down":4760,"n":5204,"adv":8.0899,"b20":50.6571,"b60":34.0149,"n20":5174,"n60":5086,"nh":55,"nl":50,"margin":2.632848,"marginBuy":2148.7256},{"d":"2026-08-20","p":[1848.415,3903.721,4592.7504,7589.7793,3495.5886,1957.9219],"r":[-2.711,-1.6408,-0.8032,-0.0725,9.129,19.626],"chg":[1.3412,0.2388,0.0884,0.9579,0.6361,0.1995],"ma20":-4.9255,"ma60":-2.4219,"ma60p":-0.6613,"v":2.0792,"vr":0.8951,"up":3916,"down":1204,"n":5204,"adv":75.2498,"b20":59.7526,"b60":42.6072,"n20":5173,"n60":5086,"nh":151,"nl":25,"margin":2.631159,"marginBuy":1882.4062},{"d":"2026-08-21","p":[1846.851,3905.203,4618.8952,7601.804,3545.578,1956.8533],"r":[-2.7933,-1.6034,-0.2385,0.0858,10.6896,19.5607],"chg":[-0.0846,0.038,0.5693,0.1584,1.4301,-0.0546],"ma20":-4.4457,"ma60":-2.5691,"ma60p":-0.8824,"v":1.8792,"vr":0.811,"up":2407,"down":2627,"n":5205,"adv":46.244,"b20":55.1797,"b60":41.0145,"n20":5174,"n60":5086,"nh":78,"nl":29,"margin":2.625001,"marginBuy":1681.4557},{"d":"2026-08-24","p":[1825.445,3882.0079,4563.1266,7491.4899,3431.8851,1896.1551],"r":[-3.92,-2.1878,-1.4431,-1.3666,7.1402,15.8521],"chg":[-1.1591,-0.594,-1.2074,-1.4512,-3.2066,-3.1018],"ma20":-4.155,"ma60":-2.6973,"ma60p":-1.0715,"v":2.0072,"vr":0.8672,"up":1384,"down":3705,"n":5207,"adv":26.5796,"b20":43.6111,"b60":37.8097,"n20":5173,"n60":5086,"nh":79,"nl":93,"margin":2.620816,"marginBuy":1700.0265},{"d":"2026-08-25","p":[1852.503,3889.4449,4552.0326,7527.4984,3397.5153,1896.0754],"r":[-2.4958,-2.0005,-1.6827,-0.8925,6.0672,15.8472],"chg":[1.4823,0.1916,-0.2431,0.4807,-1.0015,-0.0042],"ma20":-3.7605,"ma60":-2.82,"ma60p":-1.2679,"v":1.8316,"vr":0.7925,"up":3967,"down":1177,"n":5208,"adv":76.1713,"b20":54.8637,"b60":47.7586,"n20":5171,"n60":5086,"nh":106,"nl":23,"margin":2.620067,"marginBuy":1568.8766},{"d":"2026-08-26","p":[1857.346,3912.5235,4590.7935,7544.6696,3414.8832,1905.3994],"r":[-2.2409,-1.419,-0.8455,-0.6664,6.6094,16.4169],"chg":[0.2614,0.5934,0.8515,0.2281,0.5112,0.4918],"ma20":-3.4107,"ma60":-2.9259,"ma60p":-1.4628,"v":1.8084,"vr":0.7858,"up":2760,"down":2310,"n":5209,"adv":52.9852,"b20":55.4675,"b60":50.4028,"n20":5176,"n60":5089,"nh":140,"nl":17,"margin":2.616773,"marginBuy":1575.0812},{"d":"2026-08-27","p":[1879.403,3956.571,4630.277,7732.9452,3473.3547,1973.9754],"r":[-1.08,-0.3091,0.0073,1.8124,8.4349,20.6068],"chg":[1.1876,1.1258,0.8601,2.4955,1.7123,3.599],"ma20":-2.9195,"ma60":-3.0049,"ma60p":-1.6629,"v":2.1256,"vr":0.9335,"up":3191,"down":1821,"n":5209,"adv":61.2594,"b20":59.7257,"b60":53.7237,"n20":5177,"n60":5089,"nh":183,"nl":15,"margin":2.62808,"marginBuy":2025.114},{"d":"2026-08-28","p":[1884.107,3952.179,4609.1764,7705.0293,3424.4007,1942.9054],"r":[-0.8324,-0.4198,-0.4485,1.4449,6.9066,18.7085],"chg":[0.2503,-0.111,-0.4557,-0.361,-1.4094,-1.574],"ma20":-2.5315,"ma60":-3.062,"ma60p":-1.808,"v":2.1015,"vr":0.9273,"up":2796,"down":2270,"n":5208,"adv":53.6866,"b20":59.6949,"b60":56.0928,"n20":5178,"n60":5088,"nh":289,"nl":18,"margin":2.621918,"marginBuy":1897.7035},{"d":"2026-08-31","p":[1898.375,3986.298,4625.0862,7770.4218,3438.6813,1979.7484],"r":[-0.0814,0.4399,-0.1048,2.3059,7.3524,20.9595],"chg":[0.7573,0.8633,0.3452,0.8487,0.417,1.8963],"ma20":-2.16,"ma60":-3.1147,"ma60p":-1.9533,"v":2.1306,"vr":0.9494,"up":3000,"down":2071,"n":5206,"adv":57.6258,"b20":62.5966,"b60":58.1432,"n20":5176,"n60":5084,"nh":293,"nl":32,"margin":2.62712,"marginBuy":1909.3581},{"d":"2026-09-01","p":[1907.686,3979.8877,4611.4394,7691.3691,3393.4296,1933.1382],"r":[0.4086,0.2784,-0.3996,1.2651,5.9397,18.1117],"chg":[0.4905,-0.1608,-0.2951,-1.0174,-1.316,-2.3543],"ma20":-1.8505,"ma60":-3.1143,"ma60p":-2.0987,"v":2.0329,"vr":0.9032,"up":3095,"down":1995,"n":5207,"adv":59.4392,"b20":63.8717,"b60":60.7473,"n20":5176,"n60":5085,"nh":521,"nl":24,"margin":2.628539,"marginBuy":1747.4338},{"d":"2026-09-02","p":[1895.17,3941.3862,4547.9559,7583.7559,3312.2432,1906.6383],"r":[-0.2501,-0.6917,-1.7707,-0.1518,3.4051,16.4926],"chg":[-0.6561,-0.9674,-1.3767,-1.3991,-2.3925,-1.3708],"ma20":-1.6579,"ma60":-3.1451,"ma60p":-2.2886,"v":1.7909,"vr":0.7988,"up":1247,"down":3858,"n":5208,"adv":23.9439,"b20":55.7187,"b60":57.7301,"n20":5176,"n60":5084,"nh":208,"nl":71,"margin":2.623075,"marginBuy":1487.811},{"d":"2026-09-03","p":[1887.139,3942.0879,4552.5784,7600.0971,3312.5411,1906.5101],"r":[-0.6728,-0.6741,-1.6709,0.0634,3.4144,16.4848],"chg":[-0.4238,0.0178,0.1016,0.2155,0.009,-0.0067],"ma20":-1.5123,"ma60":-3.161,"ma60p":-2.4219,"v":1.7587,"vr":0.8,"up":1805,"down":3275,"n":5209,"adv":34.6516,"b20":49.8841,"b60":56.6346,"n20":5178,"n60":5087,"nh":141,"nl":43,"margin":2.619038,"marginBuy":1486.1631},{"d":"2026-09-04","p":[1881.545,3930.1164,4548.0499,7508.0918,3286.5457,1865.3655],"r":[-0.9673,-0.9757,-1.7687,-1.148,2.6029,13.9709],"chg":[-0.2964,-0.3037,-0.0995,-1.2106,-0.7848,-2.1581],"ma20":-1.4243,"ma60":-3.1618,"ma60p":-2.5691,"v":2.0304,"vr":0.9401,"up":2249,"down":2773,"n":5207,"adv":43.1919,"b20":49.0635,"b60":57.2299,"n20":5179,"n60":5090,"nh":205,"nl":51,"margin":2.600775,"marginBuy":1668.7488},{"d":"2026-09-07","p":[1898.997,3932.6992,4575.0245,7639.3613,3398.6812,1900.8873],"r":[-0.0487,-0.9106,-1.1861,0.5803,6.1036,16.1412],"chg":[0.9275,0.0657,0.5931,1.7484,3.412,1.9043],"ma20":-1.3566,"ma60":-3.1657,"ma60p":-2.6973,"v":1.9458,"vr":0.9143,"up":3040,"down":1987,"n":5207,"adv":58.3829,"b20":53.6011,"b60":58.5658,"n20":5179,"n60":5090,"nh":272,"nl":33,"margin":2.612304,"marginBuy":1740.2737},{"d":"2026-09-08","p":[1911.648,3940.5509,4558.7371,7659.6069,3359.7155,1880.0981],"r":[0.6172,-0.7128,-1.5379,0.8469,4.8871,14.871],"chg":[0.6662,0.1997,-0.356,0.265,-1.1465,-1.0937],"ma20":-1.2342,"ma60":-3.1919,"ma60p":-2.82,"v":1.9601,"vr":0.9337,"up":3257,"down":1859,"n":5207,"adv":62.5504,"b20":59.8107,"b60":61.3815,"n20":5178,"n60":5096,"nh":480,"nl":39,"margin":2.614217,"marginBuy":1703.6122},{"d":"2026-09-09","p":[1902.696,3951.5068,4572.5995,7648.798,3354.969,1865.2919],"r":[0.146,-0.4367,-1.2385,0.7046,4.739,13.9664],"chg":[-0.4683,0.278,0.3041,-0.1411,-0.1413,-0.7875],"ma20":-1.1945,"ma60":-3.2376,"ma60p":-2.9259,"v":1.8554,"vr":0.8915,"up":1729,"down":3369,"n":5207,"adv":33.2053,"b20":55.4547,"b60":59.5093,"n20":5179,"n60":5095,"nh":308,"nl":76,"margin":2.611025,"marginBuy":1543.8002},{"d":"2026-09-10","p":[1876.931,3934.4036,4548.3898,7587.7521,3338.4224,1844.3636],"r":[-1.2101,-0.8677,-1.7614,-0.0992,4.2224,12.6877],"chg":[-1.3541,-0.4328,-0.5295,-0.7981,-0.4932,-1.122],"ma20":-1.1701,"ma60":-3.2982,"ma60p":-3.0049,"v":1.647,"vr":0.797,"up":932,"down":4192,"n":5206,"adv":17.9024,"b20":45.0261,"b60":55.1805,"n20":5177,"n60":5096,"nh":138,"nl":155,"margin":2.608821,"marginBuy":1357.9366},{"d":"2026-09-11","p":[1839.427,3888.1106,4510.1554,7427.2405,3322.0389,1817.6838],"r":[-3.1841,-2.0341,-2.5872,-2.2125,3.7109,11.0576],"chg":[-1.9982,-1.1766,-0.8406,-2.1154,-0.4908,-1.4466],"ma20":-1.2505,"ma60":-3.387,"ma60p":-3.062,"v":1.9717,"vr":0.9754,"up":605,"down":4567,"n":5207,"adv":11.619,"b20":27.6082,"b60":45.5776,"n20":5176,"n60":5099,"nh":63,"nl":322,"margin":2.594312,"marginBuy":1593.9146},{"d":"2026-09-14","p":[1849.133,3885.3328,4480.0821,7468.2987,3285.5829,1811.2274],"r":[-2.6732,-2.1041,-3.2367,-1.6719,2.5728,10.6632],"chg":[0.5277,-0.0714,-0.6668,0.5528,-1.0974,-0.3552],"ma20":-1.3928,"ma60":-3.4782,"ma60p":-3.1147,"v":1.629,"vr":0.8094,"up":2939,"down":2083,"n":5207,"adv":56.4432,"b20":29.256,"b60":49.0492,"n20":5175,"n60":5101,"nh":98,"nl":137,"margin":2.589337,"marginBuy":1297.7038},{"d":"2026-09-15","p":[1823.834,3864.2794,4450.0402,7437.7033,3247.9177,1824.52],"r":[-4.0048,-2.6345,-3.8856,-2.0747,1.3969,11.4753],"chg":[-1.3682,-0.5419,-0.6706,-0.4097,-1.1464,0.7339],"ma20":-1.5996,"ma60":-3.5903,"ma60p":-3.1143,"v":1.6126,"vr":0.8166,"up":1054,"down":4103,"n":5205,"adv":20.2498,"b20":21.3844,"b60":39.0153,"n20":5172,"n60":5098,"nh":48,"nl":263,"margin":2.59001,"marginBuy":1345.0555},{"d":"2026-09-16","p":[1849.718,3891.6005,4480.2683,7587.4269,3311.4742,1890.2512],"r":[-2.6424,-1.9462,-3.2327,-0.1035,3.3811,15.4914],"chg":[1.4192,0.707,0.6793,2.013,1.9568,3.6027],"ma20":-1.5318,"ma60":-3.6601,"ma60p":-3.1451,"v":1.839,"vr":0.9502,"up":3888,"down":1134,"n":5206,"adv":74.6831,"b20":28.0688,"b60":45.7843,"n20":5173,"n60":5100,"nh":103,"nl":74,"margin":2.59919,"marginBuy":1688.8562},{"d":"2026-09-17","p":[1851.968,3875.6044,4460.1557,7548.8223,3298.3101,1887.3376],"r":[-2.524,-2.3492,-3.6671,-0.6117,2.9701,15.3134],"chg":[0.1216,-0.411,-0.4489,-0.5088,-0.3975,-0.1541],"ma20":-1.5225,"ma60":-3.7044,"ma60p":-3.161,"v":1.823,"vr":0.9586,"up":2504,"down":2558,"n":5209,"adv":48.0706,"b20":28.2567,"b60":46.8064,"n20":5174,"n60":5104,"nh":111,"nl":138,"margin":2.601526,"marginBuy":1615.6074},{"d":"2026-09-18","p":[1880.984,3911.8714,4507.3926,7687.594,3372.6763,1948.2149],"r":[-0.9968,-1.4354,-2.6468,1.2154,5.2918,19.0329],"chg":[1.5668,0.9358,1.0591,1.8383,2.2547,3.2256],"ma20":-1.4327,"ma60":-3.6808,"ma60p":-3.1618,"v":2.0769,"vr":1.0994,"up":3937,"down":1109,"n":5209,"adv":75.5807,"b20":39.2236,"b60":52.5357,"n20":5178,"n60":5107,"nh":175,"nl":16,"margin":2.600277,"marginBuy":1874.5035},{"d":"2026-09-21","p":[1917.066,3949.9068,4539.5654,7766.3348,3399.5899,1957.0209],"r":[0.9024,-0.477,-1.9519,2.2521,6.132,19.5709],"chg":[1.9183,0.9723,0.7138,1.0243,0.798,0.452],"ma20":-1.1915,"ma60":-3.6251,"ma60p":-3.1657,"v":2.0314,"vr":1.0697,"up":4216,"down":914,"n":5209,"adv":80.9368,"b20":56.1305,"b60":62.4119,"n20":5179,"n60":5108,"nh":344,"nl":18,"margin":2.614448,"marginBuy":1858.9597},{"d":"2026-09-22","p":[1919.97,3952.128,4544.5875,7759.0312,3399.9302,1962.8392],"r":[1.0552,-0.4211,-1.8435,2.1559,6.1426,19.9264],"chg":[0.1515,0.0562,0.1106,-0.094,0.01,0.2973],"ma20":-1.014,"ma60":-3.5869,"ma60p":-3.1919,"v":2.1354,"vr":1.1238,"up":2284,"down":2783,"n":5209,"adv":43.8472,"b20":56.3127,"b60":63.0673,"n20":5180,"n60":5112,"nh":283,"nl":18,"margin":2.61787,"marginBuy":2091.5099},{"d":"2026-09-23","p":[1912.91,3936.5199,4517.2785,7745.5576,3379.6099,1968.4955],"r":[0.6836,-0.8143,-2.4333,1.9785,5.5082,20.272],"chg":[-0.3677,-0.3949,-0.6009,-0.1737,-0.5977,0.2882],"ma20":-0.8678,"ma60":-3.59,"ma60p":-3.2376,"v":1.7648,"vr":0.9214,"up":1757,"down":3366,"n":5210,"adv":33.7236,"b20":49.9517,"b60":60.3283,"n20":5181,"n60":5117,"nh":236,"nl":62,"margin":2.616811,"marginBuy":1603.2729},{"d":"2026-09-24","p":[1888.696,3888.3738,4439.1443,7570.1448,3288.9476,1918.8704],"r":[-0.5909,-2.0275,-4.1209,-0.331,2.6778,17.24],"chg":[-1.2658,-1.2231,-1.7297,-2.2647,-2.6826,-2.521],"ma20":-0.8433,"ma60":-3.6021,"ma60p":-3.2982,"v":1.6531,"vr":0.8641,"up":1084,"down":4001,"n":5210,"adv":20.8061,"b20":41.1311,"b60":54.6521,"n20":5181,"n60":5116,"nh":141,"nl":214,"margin":2.599511,"marginBuy":1414.2615},{"d":"2026-09-28","p":[1846.387,3823.6206,4340.755,7294.1735,3139.8249,1836.0889],"r":[-2.8177,-3.659,-6.246,-3.9644,-1.9776,12.1822],"chg":[-2.2401,-1.6653,-2.2164,-3.6455,-4.5341,-4.3141],"ma20":-0.9426,"ma60":-3.6704,"ma60p":-3.387,"v":1.7027,"vr":0.9011,"up":862,"down":4245,"n":5210,"adv":16.5451,"b20":27.4025,"b60":45.2414,"n20":5182,"n60":5117,"nh":97,"nl":471,"margin":2.573519,"marginBuy":1368.1158},{"d":"2026-09-29","p":[1859.02,3830.4513,4345.2088,7325.3515,3142.563,1848.7177],"r":[-2.1528,-3.4869,-6.1498,-3.554,-1.8921,12.9538],"chg":[0.6842,0.1786,0.1026,0.4274,0.0872,0.6878],"ma20":-1.0461,"ma60":-3.7072,"ma60p":-3.4782,"v":1.4091,"vr":0.7537,"up":3261,"down":1810,"n":5211,"adv":62.5792,"b20":33.6357,"b60":49.5797,"n20":5182,"n60":5115,"nh":150,"nl":211,"margin":2.571471,"marginBuy":1233.4122},{"d":"2026-09-30","p":[1857.07,3842.1946,4357.6155,7298.8208,3135.2767,1815.2159],"r":[-2.2555,-3.191,-5.8818,-3.9033,-2.1196,10.9068],"chg":[-0.1049,0.3066,0.2855,-0.3622,-0.2319,-1.8122],"ma20":-1.1793,"ma60":-3.7017,"ma60p":-3.5903,"v":1.4378,"vr":0.7842,"up":2346,"down":2713,"n":5213,"adv":45.0029,"b20":34.2212,"b60":50.4987,"n20":5181,"n60":5113,"nh":162,"nl":149,"margin":2.532419,"marginBuy":1135.3484},{"d":"2026-10-08","p":[1837.199,3811.9043,4310.2765,7138.584,3036.6573,1732.5844],"r":[-3.3013,-3.9542,-6.9043,-6.0129,-5.1984,5.8582],"chg":[-1.07,-0.7884,-1.0864,-2.1954,-3.1455,-4.5522],"ma20":-1.3319,"ma60":-3.6894,"ma60p":-3.6601,"v":1.6819,"vr":0.9325,"up":1634,"down":3466,"n":5209,"adv":31.3688,"b20":31.518,"b60":45.8904,"n20":5178,"n60":5110,"nh":151,"nl":346,"margin":2.536466,"marginBuy":1385.548},{"d":"2026-10-09","p":[1848.395,3813.7913,4317.2549,7155.9114,3043.3346,1726.7062],"r":[-2.7121,-3.9067,-6.7535,-5.7848,-4.99,5.499],"chg":[0.6094,0.0495,0.1619,0.2427,0.2199,-0.3393],"ma20":-1.4339,"ma60":-3.6761,"ma60p":-3.7044,"v":1.9004,"vr":1.0568,"up":2989,"down":2108,"n":5210,"adv":57.3704,"b20":40.3051,"b60":48.9141,"n20":5178,"n60":5111,"nh":187,"nl":211,"margin":2.521885,"marginBuy":1497.7683},{"d":"2026-10-12","p":[1818.762,3797.2424,4287.9798,7021.4723,2963.8238,1683.2961],"r":[-4.2718,-4.3236,-7.3858,-7.5548,-7.4722,2.8468],"chg":[-1.6032,-0.4339,-0.6781,-1.8787,-2.6126,-2.514],"ma20":-1.5991,"ma60":-3.7029,"ma60p":-3.6808,"v":1.5376,"vr":0.8517,"up":1111,"down":4036,"n":5212,"adv":21.3162,"b20":30.5598,"b60":42.8152,"n20":5180,"n60":5115,"nh":150,"nl":428,"margin":2.517189,"marginBuy":1212.3232},{"d":"2026-10-13","p":[1825.464,3800.8644,4275.68,7023.2205,2958.3446,1681.8924],"r":[-3.919,-4.2324,-7.6515,-7.5318,-7.6433,2.761],"chg":[0.3685,0.0954,-0.2868,0.0249,-0.1849,-0.0834],"ma20":-1.7926,"ma60":-3.6574,"ma60p":-3.6251,"v":1.6757,"vr":0.941,"up":2791,"down":2267,"n":5212,"adv":53.5495,"b20":34.2923,"b60":44.0774,"n20":5179,"n60":5116,"nh":155,"nl":315,"margin":2.508124,"marginBuy":1353.5249},{"d":"2026-10-14","p":[1793.67,3767.2271,4217.6801,6905.1728,2866.763,1631.9331],"r":[-5.5924,-5.0799,-8.9042,-9.0861,-10.5024,-0.2914],"chg":[-1.7417,-0.885,-1.3565,-1.6808,-3.0957,-2.9704],"ma20":-2.1031,"ma60":-3.664,"ma60p":-3.5869,"v":1.4142,"vr":0.8002,"up":918,"down":4213,"n":5214,"adv":17.6064,"b20":24.0927,"b60":36.2126,"n20":5180,"n60":5117,"nh":149,"nl":734,"margin":2.497485,"marginBuy":1122.8537},{"d":"2026-10-15","p":[1741.01,3707.476,4166.0124,6678.6486,2783.1749,1586.8782],"r":[-8.3641,-6.5854,-10.0202,-12.0685,-13.1119,-3.0442],"chg":[-2.9359,-1.5861,-1.225,-3.2805,-2.9158,-2.7608],"ma20":-2.5286,"ma60":-3.7205,"ma60p":-3.59,"v":1.6327,"vr":0.9383,"up":400,"down":4790,"n":5215,"adv":7.6702,"b20":15.0743,"b60":23.134,"n20":5181,"n60":5118,"nh":68,"nl":1274,"margin":2.466161,"marginBuy":1238.2959},{"d":"2026-10-16","p":[1749.115,3716.2842,4170.6131,6681.9444,2772.3836,1584.0401],"r":[-7.9375,-6.3635,-9.9208,-12.0251,-13.4488,-3.2176],"chg":[0.4655,0.2376,0.1104,0.0493,-0.3877,-0.1788],"ma20":-2.865,"ma60":-3.76,"ma60p":-3.6021,"v":1.5553,"vr":0.8996,"up":3061,"down":2023,"n":5216,"adv":58.6848,"b20":17.268,"b60":26.1184,"n20":5183,"n60":5119,"nh":68,"nl":498,"margin":2.451757,"marginBuy":1213.2595},{"d":"2026-10-19","p":[1744.217,3730.92,4174.5349,6698.3026,2746.291,1570.4016],"r":[-8.1953,-5.9947,-9.8361,-11.8097,-14.2634,-4.0509],"chg":[-0.28,0.3938,0.094,0.2448,-0.9412,-0.861],"ma20":-3.1155,"ma60":-3.7321,"ma60p":-3.6704,"v":1.4373,"vr":0.8336,"up":2202,"down":2861,"n":5213,"adv":42.2406,"b20":18.0239,"b60":23.119,"n20":5182,"n60":5117,"nh":103,"nl":493,"margin":2.445497,"marginBuy":1178.6995},{"d":"2026-10-20","p":[1765.884,3735.3704,4152.1076,6766.9027,2739.2031,1603.8895],"r":[-7.0549,-5.8826,-10.3205,-10.9065,-14.4847,-2.0049],"chg":[1.2422,0.1193,-0.5372,1.0241,-0.2581,2.1324],"ma20":-3.3346,"ma60":-3.6484,"ma60p":-3.7072,"v":1.456,"vr":0.8577,"up":3433,"down":1662,"n":5217,"adv":65.8041,"b20":20.3897,"b60":25.2247,"n20":5184,"n60":5118,"nh":87,"nl":185,"margin":2.443357,"marginBuy":1204.4797},{"d":"2026-10-21","p":[1761.513,3713.0277,4111.9325,6780.2598,2694.7132,1602.6169],"r":[-7.285,-6.4455,-11.1882,-10.7307,-15.8736,-2.0826],"chg":[-0.2475,-0.5981,-0.9676,0.1974,-1.6242,-0.0793],"ma20":-3.4986,"ma60":-3.59,"ma60p":-3.7017,"v":1.4292,"vr":0.8462,"up":1941,"down":3055,"n":5216,"adv":37.2124,"b20":19.2901,"b60":23.6225,"n20":5184,"n60":5118,"nh":84,"nl":316,"margin":2.442396,"marginBuy":1168.5763},{"d":"2026-10-22","p":[1714.472,3658.0256,4036.2966,6578.2722,2576.901,1549.4882],"r":[-9.7609,-7.8314,-12.8218,-13.39,-19.5516,-5.3287],"chg":[-2.6705,-1.4813,-1.8394,-2.9791,-4.372,-3.3151],"ma20":-3.8545,"ma60":-3.5589,"ma60p":-3.6894,"v":1.5283,"vr":0.9099,"up":448,"down":4739,"n":5218,"adv":8.5857,"b20":11.6445,"b60":15.7227,"n20":5187,"n60":5120,"nh":56,"nl":1172,"margin":2.419101,"marginBuy":1179.4041},{"d":"2026-10-23","p":[1747.039,3690.4753,4105.3286,6734.5467,2684.0971,1606.4808],"r":[-8.0468,-7.0138,-11.3308,-11.3325,-16.205,-1.8465],"chg":[1.8995,0.8871,1.7103,2.3756,4.1599,3.6782],"ma20":-4.1307,"ma60":-3.5262,"ma60p":-3.6761,"v":1.9559,"vr":1.1753,"up":4197,"down":887,"n":5219,"adv":80.4177,"b20":19.626,"b60":20.1562,"n20":5187,"n60":5120,"nh":133,"nl":159,"margin":2.394822,"marginBuy":1551.2716},{"d":"2026-10-26","p":[1736.316,3697.5199,4103.5432,6630.7753,2638.2306,1573.8332],"r":[-8.6112,-6.8363,-11.3694,-12.6988,-17.6369,-3.8413],"chg":[-0.6138,0.1909,-0.0435,-1.5409,-1.7088,-2.0322],"ma20":-4.5114,"ma60":-3.4632,"ma60p":-3.7029,"v":1.6087,"vr":0.9628,"up":2082,"down":2991,"n":5217,"adv":39.908,"b20":21.8322,"b60":21.3169,"n20":5185,"n60":5118,"nh":111,"nl":531,"margin":2.38926,"marginBuy":1261.905},{"d":"2026-10-27","p":[1687.776,3648.301,4049.5516,6427.1732,2548.1486,1511.9493],"r":[-11.166,-8.0764,-12.5355,-15.3794,-20.4492,-7.6223],"chg":[-2.7956,-1.3311,-1.3157,-3.0706,-3.4145,-3.932],"ma20":-5.1148,"ma60":-3.4871,"ma60p":-3.6574,"v":1.4608,"vr":0.8868,"up":576,"down":4601,"n":5217,"adv":11.0408,"b20":14.8477,"b60":15.0029,"n20":5186,"n60":5119,"nh":69,"nl":1614,"margin":2.373196,"marginBuy":1134.6373},{"d":"2026-10-28","p":[1719.335,3681.4691,4083.8702,6578.0994,2634.76,1560.3763],"r":[-9.505,-7.2407,-11.7943,-13.3923,-17.7453,-4.6635],"chg":[1.8699,0.9091,0.8475,2.3483,3.399,3.203],"ma20":-5.6428,"ma60":-3.4724,"ma60p":-3.664,"v":1.6282,"vr":1.0058,"up":3872,"down":1176,"n":5217,"adv":74.2189,"b20":20.4935,"b60":19.0858,"n20":5187,"n60":5119,"nh":113,"nl":344,"margin":2.37526,"marginBuy":1387.2409},{"d":"2026-10-29","p":[1673.432,3651.4337,4041.8376,6378.7802,2517.5882,1490.788],"r":[-11.921,-7.9975,-12.7022,-16.0166,-21.4033,-8.9152],"chg":[-2.6698,-0.8159,-1.0292,-3.03,-4.4472,-4.4597],"ma20":-6.2731,"ma60":-3.5172,"ma60p":-3.7205,"v":1.5562,"vr":0.9766,"up":756,"down":4400,"n":5216,"adv":14.4939,"b20":16.1943,"b60":14.637,"n20":5187,"n60":5124,"nh":83,"nl":1716,"margin":2.349153,"marginBuy":1180.3865},{"d":"2026-10-30","p":[1622.613,3599.0166,3985.501,6161.2275,2413.6291,1421.3054],"r":[-14.5958,-9.3182,-13.9189,-18.8809,-24.6488,-13.1605],"chg":[-3.0368,-1.4355,-1.3938,-3.4106,-4.1293,-4.6608],"ma20":-6.9733,"ma60":-3.5787,"ma60p":-3.76,"v":1.6742,"vr":1.0576,"up":854,"down":4290,"n":5217,"adv":16.3696,"b20":13.2614,"b60":11.7831,"n20":5188,"n60":5126,"nh":72,"nl":2571,"margin":2.307812,"marginBuy":1265.8566},{"d":"2026-11-02","p":[1661.569,3638.031,4016.9179,6329.3418,2458.6984,1458.4967],"r":[-12.5454,-8.3352,-13.2404,-16.6675,-23.2418,-10.8881],"chg":[2.4008,1.084,0.7883,2.7286,1.8673,2.6167],"ma20":-7.4597,"ma60":-3.6446,"ma60p":-3.7321,"v":1.7832,"vr":1.1257,"up":4382,"down":767,"n":5217,"adv":83.9946,"b20":20.578,"b60":16.1271,"n20":5190,"n60":5128,"nh":111,"nl":294,"margin":2.295108,"marginBuy":1327.8041},{"d":"2026-11-03","p":[1643.599,3608.0976,4008.8748,6221.2322,2391.6518,1387.9502],"r":[-13.4912,-9.0894,-13.4141,-18.0909,-25.3349,-15.1984],"chg":[-1.0815,-0.8228,-0.2002,-1.7081,-2.7269,-4.8369],"ma20":-8.0266,"ma60":-3.7443,"ma60p":-3.6484,"v":1.7029,"vr":1.0723,"up":2023,"down":3045,"n":5216,"adv":38.7845,"b20":21.0709,"b60":16.8682,"n20":5192,"n60":5128,"nh":117,"nl":914,"margin":2.263026,"marginBuy":1217.2915},{"d":"2026-11-04","p":[1690.109,3686.1725,4101.335,6511.8065,2544.73,1525.3066],"r":[-11.0432,-7.1222,-11.4171,-14.2651,-20.5559,-6.8062],"chg":[2.8298,2.1639,2.3064,4.6707,6.4005,9.8963],"ma20":-8.466,"ma60":-3.8319,"ma60p":-3.59,"v":2.0374,"vr":1.2711,"up":4331,"down":764,"n":5218,"adv":83.0011,"b20":29.5262,"b60":20.0585,"n20":5192,"n60":5130,"nh":98,"nl":56,"margin":2.264355,"marginBuy":1679.8264},{"d":"2026-11-05","p":[1729.024,3689.9109,4113.4112,6650.1383,2566.803,1546.4156],"r":[-8.995,-7.028,-11.1563,-12.4439,-19.8668,-5.5164],"chg":[2.3025,0.1014,0.2944,2.1243,0.8674,1.3839],"ma20":-8.7507,"ma60":-3.9135,"ma60p":-3.5589,"v":2.1177,"vr":1.297,"up":4538,"down":604,"n":5217,"adv":86.9849,"b20":42.2573,"b60":24.5419,"n20":5192,"n60":5130,"nh":170,"nl":22,"margin":2.270978,"marginBuy":1863.2562},{"d":"2026-11-06","p":[1696.441,3649.1774,4054.2769,6505.3463,2465.232,1496.3588],"r":[-10.71,-8.0543,-12.4335,-14.3502,-23.0378,-8.5748],"chg":[-1.8845,-1.1039,-1.4376,-2.1773,-3.9571,-3.237],"ma20":-9.1506,"ma60":-4.0323,"ma60p":-3.5262,"v":1.6576,"vr":1.0018,"up":716,"down":4431,"n":5218,"adv":13.7217,"b20":33.712,"b60":21.2977,"n20":5194,"n60":5132,"nh":103,"nl":112,"margin":2.247468,"marginBuy":1282.5536},{"d":"2026-11-09","p":[1698.243,3660.7917,4056.1081,6499.7429,2458.5623,1502.9795],"r":[-10.6151,-7.7617,-12.3939,-14.424,-23.246,-8.1703],"chg":[0.1062,0.3183,0.0452,-0.0861,-0.2706,0.4425],"ma20":-9.4678,"ma60":-4.1637,"ma60p":-3.4632,"v":1.4824,"vr":0.9026,"up":2043,"down":3009,"n":5218,"adv":39.1529,"b20":34.4622,"b60":21.7374,"n20":5197,"n60":5134,"nh":107,"nl":122,"margin":2.259537,"marginBuy":1203.4214},{"d":"2026-11-10","p":[1727.813,3663.7235,4059.1105,6579.3558,2494.3974,1522.1859],"r":[-9.0587,-7.6878,-12.3291,-13.3758,-22.1273,-6.9968],"chg":[1.7412,0.0801,0.074,1.2249,1.4576,1.2779],"ma20":-9.7247,"ma60":-4.2913,"ma60p":-3.4871,"v":1.5046,"vr":0.9176,"up":4003,"down":1073,"n":5218,"adv":76.7152,"b20":46.9117,"b60":24.9318,"n20":5197,"n60":5134,"nh":189,"nl":44,"margin":2.258152,"marginBuy":1313.5565},{"d":"2026-11-11","p":[1747.536,3680.6428,4075.7093,6669.5489,2572.0672,1564.6733],"r":[-8.0206,-7.2615,-11.9706,-12.1883,-19.7025,-4.4009],"chg":[1.1415,0.4618,0.4089,1.3709,3.1138,2.7912],"ma20":-9.8462,"ma60":-4.3945,"ma60p":-3.4724,"v":1.6761,"vr":1.0275,"up":3381,"down":1647,"n":5219,"adv":64.7825,"b20":58.0416,"b60":26.529,"n20":5198,"n60":5134,"nh":153,"nl":41,"margin":2.265644,"marginBuy":1508.287},{"d":"2026-11-12","p":[1721.332,3655.8295,4043.9254,6537.8392,2509.4292,1559.1378],"r":[-9.3999,-7.8867,-12.6571,-13.9224,-21.658,-4.7391],"chg":[-1.4995,-0.6742,-0.7798,-1.9748,-2.4353,-0.3538],"ma20":-9.8979,"ma60":-4.5403,"ma60p":-3.5172,"v":1.9319,"vr":1.175,"up":838,"down":4320,"n":5218,"adv":16.0598,"b20":43.1512,"b60":23.038,"n20":5198,"n60":5135,"nh":65,"nl":148,"margin":2.266329,"marginBuy":1728.0521},{"d":"2026-11-13","p":[1685.474,3634.353,4016.2897,6357.2582,2426.0845,1516.4122],"r":[-11.2872,-8.4278,-13.2539,-16.2999,-24.2599,-7.3496],"chg":[-2.0832,-0.5875,-0.6834,-2.7621,-3.3213,-2.7403],"ma20":-10.0654,"ma60":-4.7002,"ma60p":-3.5787,"v":1.6555,"vr":0.9978,"up":744,"down":4415,"n":5216,"adv":14.2638,"b20":28.4533,"b60":19.4158,"n20":5198,"n60":5135,"nh":83,"nl":577,"margin":2.249785,"marginBuy":1358.7269},{"d":"2026-11-16","p":[1645.564,3602.5698,3979.8035,6164.6227,2320.0199,1434.3953],"r":[-13.3878,-9.2286,-14.042,-18.8362,-27.5712,-12.3607],"chg":[-2.3679,-0.8745,-0.9085,-3.0302,-4.3718,-5.4086],"ma20":-10.325,"ma60":-4.897,"ma60p":-3.6446,"v":1.4843,"vr":0.8919,"up":1109,"down":4019,"n":5217,"adv":21.2574,"b20":20.9191,"b60":17.4328,"n20":5201,"n60":5134,"nh":140,"nl":1256,"margin":2.228376,"marginBuy":1126.2214},{"d":"2026-11-17","p":[1620.77,3584.5794,3976.4629,6092.3949,2292.2037,1414.235],"r":[-14.6928,-9.6819,-14.1141,-19.7871,-28.4396,-13.5925],"chg":[-1.5067,-0.4994,-0.0839,-1.1716,-1.199,-1.4055],"ma20":-10.7069,"ma60":-5.1448,"ma60p":-3.7443,"v":1.4575,"vr":0.8746,"up":1216,"down":3882,"n":5217,"adv":23.3084,"b20":18.0158,"b60":14.7002,"n20":5201,"n60":5136,"nh":106,"nl":1743,"margin":2.209771,"marginBuy":1119.9102},{"d":"2026-11-18","p":[1603.18,3587.832,3983.767,6052.825,2311.621,1428.3801],"r":[-15.6186,-9.6,-13.9564,-20.3081,-27.8334,-12.7282],"chg":[-1.0853,0.0907,0.1837,-0.6495,0.8471,1.0002],"ma20":-11.1236,"ma60":-5.4073,"ma60p":-3.8319,"v":1.3696,"vr":0.8217,"up":1277,"down":3823,"n":5217,"adv":24.4777,"b20":15.3757,"b60":12.4392,"n20":5203,"n60":5137,"nh":88,"nl":1864,"margin":2.201003,"marginBuy":1079.6685},{"d":"2026-11-19","p":[1562.358,3577.6174,3984.8399,5938.9012,2293.3416,1423.6713],"r":[-17.7673,-9.8574,-13.9332,-21.808,-28.404,-13.0159],"chg":[-2.5463,-0.2847,0.0269,-1.8822,-0.7908,-0.3297],"ma20":-11.5239,"ma60":-5.6368,"ma60p":-3.9135,"v":1.3049,"vr":0.7844,"up":638,"down":4532,"n":5217,"adv":12.2293,"b20":11.6686,"b60":10.3368,"n20":5202,"n60":5137,"nh":62,"nl":2870,"margin":2.185514,"marginBuy":1000.2113},{"d":"2026-11-20","p":[1488.051,3533.7929,3954.565,5648.6274,2212.1274,1349.1754],"r":[-21.6783,-10.9616,-14.5871,-25.6298,-30.9395,-17.5675],"chg":[-4.7561,-1.225,-0.7598,-4.8877,-3.5413,-5.2327],"ma20":-12.2055,"ma60":-5.9529,"ma60p":-4.0323,"v":1.422,"vr":0.8605,"up":297,"down":4897,"n":5216,"adv":5.694,"b20":8.1507,"b60":7.884,"n20":5202,"n60":5137,"nh":49,"nl":3797,"margin":2.143792,"marginBuy":996.6822},{"d":"2026-11-23","p":[1530.521,3538.948,3958.2938,5812.3197,2280.2043,1384.5807],"r":[-19.443,-10.8317,-14.5066,-23.4746,-28.8142,-15.4043],"chg":[2.8541,0.1459,0.0943,2.8979,3.0774,2.6242],"ma20":-12.7471,"ma60":-6.2304,"ma60p":-4.1637,"v":1.5527,"vr":0.955,"up":4306,"down":780,"n":5213,"adv":82.6012,"b20":9.5614,"b60":9.9085,"n20":5198,"n60":5137,"nh":36,"nl":417,"margin":2.134807,"marginBuy":1227.745},{"d":"2026-11-24","p":[1528.663,3548.3694,3963.8232,5799.0137,2278.9942,1400.632],"r":[-19.5407,-10.5943,-14.3871,-23.6498,-28.852,-14.4236],"chg":[-0.1214,0.2662,0.1397,-0.2289,-0.0531,1.1593],"ma20":-13.1658,"ma60":-6.4907,"ma60p":-4.2913,"v":1.6549,"vr":1.0196,"up":1838,"down":3267,"n":5219,"adv":35.2175,"b20":10.1943,"b60":10.3891,"n20":5199,"n60":5140,"nh":38,"nl":1105,"margin":2.135028,"marginBuy":1405.7557},{"d":"2026-11-25","p":[1473.54,3476.4697,3898.2356,5541.5504,2183.5837,1317.5286],"r":[-22.4421,-12.4059,-15.8037,-27.0396,-31.8306,-19.5011],"chg":[-3.606,-2.0263,-1.6547,-4.4398,-4.1865,-5.9333],"ma20":-13.8127,"ma60":-6.8232,"ma60p":-4.3945,"v":1.3829,"vr":0.847,"up":567,"down":4588,"n":5216,"adv":10.8704,"b20":6.8129,"b60":8.095,"n20":5196,"n60":5139,"nh":41,"nl":2953,"margin":2.114285,"marginBuy":1034.6833},{"d":"2026-11-26","p":[1465.675,3476.8816,3900.5483,5531.8377,2189.8234,1304.3657],"r":[-22.856,-12.3955,-15.7538,-27.1675,-31.6358,-20.3053],"chg":[-0.5337,0.0118,0.0593,-0.1753,0.2858,-0.9991],"ma20":-14.3594,"ma60":-7.1668,"ma60p":-4.5403,"v":1.3172,"vr":0.8129,"up":1683,"down":3375,"n":5221,"adv":32.2352,"b20":7.4081,"b60":8.035,"n20":5197,"n60":5140,"nh":39,"nl":2354,"margin":2.098592,"marginBuy":997.4891},{"d":"2026-11-27","p":[1572.959,3606.4868,4063.064,5982.906,2443.9643,1489.7682],"r":[-17.2093,-9.13,-12.2437,-21.2287,-23.7017,-8.9775],"chg":[7.3198,3.7276,4.1665,8.154,11.6055,14.214],"ma20":-14.4901,"ma60":-7.4356,"ma60p":-4.7002,"v":1.9995,"vr":1.2431,"up":5025,"down":181,"n":5219,"adv":96.2828,"b20":18.6839,"b60":13.057,"n20":5197,"n60":5139,"nh":64,"nl":5,"margin":2.107112,"marginBuy":1832.0908},{"d":"2026-11-30","p":[1631.957,3674.4922,4114.3166,6265.0091,2542.1816,1590.5434],"r":[-14.104,-7.4165,-11.1367,-17.5145,-20.6355,-2.8203],"chg":[3.7508,1.8856,1.2614,4.7152,4.0188,6.7645],"ma20":-14.568,"ma60":-7.6568,"ma60p":-4.897,"v":2.3234,"vr":1.43,"up":4604,"down":522,"n":5221,"adv":88.1823,"b20":36.7257,"b60":18.1871,"n20":5198,"n60":5141,"nh":139,"nl":10,"margin":2.164095,"marginBuy":2730.2785},{"d":"2026-12-01","p":[1614.341,3653.2225,4082.2679,6195.4446,2469.0919,1546.9367],"r":[-15.0312,-7.9524,-11.8289,-18.4304,-22.9173,-5.4846],"chg":[-1.0794,-0.5788,-0.779,-1.1104,-2.8751,-2.7416],"ma20":-14.645,"ma60":-7.9059,"ma60p":-5.1448,"v":1.8994,"vr":1.1499,"up":1498,"down":3583,"n":5216,"adv":28.7193,"b20":31.2608,"b60":16.3098,"n20":5195,"n60":5138,"nh":63,"nl":10,"margin":2.179627,"marginBuy":1969.108},{"d":"2026-12-02","p":[null,3667.7551,4076.0921,6281.685,2484.3003,1580.0234],"r":[null,-7.5862,-11.9623,-17.2949,-22.4425,-3.463],"chg":[null,0.3978,-0.1513,1.392,0.616,2.1389],"ma20":null,"ma60":null,"ma60p":-5.4073,"v":1.8181,"vr":1.0942,"up":3508,"down":1540,"n":5218,"adv":67.2288,"b20":39.7382,"b60":18.1164,"n20":5194,"n60":5139,"nh":76,"nl":23,"margin":null,"marginBuy":null}],"meta":{"fills":[["000852.SH","2026-08-31"],["000852.SH","2026-09-03"]],"industrySample":90,"stockDays":221,"first":"2026-01-05","last":"2026-12-02","lastAllA":"2026-12-01","lastBreadth":"2026-12-02","lastVolume":"2026-12-02","lastMargin":"2026-12-01","peak":"2026-05-13","trough":"2026-11-26","drawdown":-31.4412,"missing":[["2026-12-02",0]],"dataDate":"2026-12-02"},"events":[{"d":"2026-01-05","kind":"market","title":"开年共振，沪指重返 4000","fact":"上证涨至 4023.42 点。保险与医疗器械领涨，科创综指、中证 1000 等同步抬升。","read":"成交额比此前 20 日均值高约 35%，沪深股票约四分之三收涨。广度随后继续扩张，全 A 在 1 月 23 日较年末高约 11%。","refs":["jan-market"],"when":null},{"d":"2026-01-14","kind":"policy","title":"融资保证金上调","fact":"经证监会批准，沪深北交易所把融资买入最低保证金比例由 80% 提至 100%，1 月 19 日实施。原有合约及其展期延用原要求。","read":"当天成交额为年内样本最高。上证跌 0.31%，全 A 涨 0.70%，已有明显分歧。沪深融资买入额从当日 4,486 亿元降至生效日 2,663 亿元，全 A 高点随后仍抬升至 2 月末。","refs":["jan-080","jan-rule"],"when":null},{"d":"2026-02-02","kind":"overseas","title":"贵金属急跌传导到 A 股","fact":"国际金银延续急跌，沪银期货主力盘中跌停。本地同花顺贵金属行业下跌 10.81%，油气开采及服务下跌 7.74%。","read":"资源下跌同时伴随宽基普跌，成交低于此前 20 日均值。2 月末全 A 收回回撤并创新高，说明 2 月的风险冲击在当时演化为一次次级修正。","refs":["metal"],"when":null},{"d":"2026-03-02","kind":"overseas","title":"中东冲突后的首个交易日","fact":"美以于 2 月 28 日对伊朗发动军事行动。随后霍尔木兹海峡航运受阻，油价风险溢价上升。","read":"油气开采及服务涨 12.23%，沪指涨 0.47%，全 A 跌 1.68%，上涨股票仅约 21%。资源股支撑指数和个股大面积下跌同日发生。","refs":["eia"],"when":"2 月 28 日事件 · 3 月 2 日盘面"},{"d":"2026-03-05","kind":"policy","title":"两会明确增长与政策目标","fact":"政府工作报告提出 2026 年经济增长目标 4.5%–5%，继续实施更加积极的财政政策和适度宽松的货币政策。","read":"全 A 当天回升，随后 3 月下旬仍破位。财政货币定调提供了国内政策背景，当时市场还在重估外部油价冲击。","refs":["report","fiscal"],"when":null},{"d":"2026-03-23","kind":"policy","title":"油价冲击下普跌，国内调控成品油","fact":"国家发改委宣布临时调控国内成品油，汽、柴油吨价实际分别上调 1160 元、1115 元，压低上调幅度。","read":"全 A 跌逾 5%，逾 2700 只样本股创 60 日收盘新低。次日缩量普涨，4 月 3 日广度再降，短线反抽经历了二次检验。","refs":["oil","eia"],"when":null},{"d":"2026-04-08","kind":"overseas","title":"临时停火后放量普涨","fact":"美伊宣布临时停火安排。中国外交部表示欢迎，支持外交斡旋。A 股油气走弱，成长和多数个股反弹。","read":"成交额由 1.61 升至 2.43 万亿元，约 94% 的沪深样本上涨。B60 当天约 28%，随后继续上行，5 月多数代表指数完成前高突破。","refs":["ceasefire"],"when":null},{"d":"2026-04-28","kind":"policy","title":"政治局部署稳市场、扩内需","fact":"会议部署积极财政和适度宽松货币政策，强调稳市场、稳预期及科技自立自强。","read":"全 A 当日跌约 1%，上涨股票约三成。五一前后，成交额和广度从 4 月下旬的回撤中恢复。","refs":["april"],"when":null},{"d":"2026-05-13","kind":"market","title":"全 A、上证和中证 1000 同日见顶","fact":"美国劳工统计局在北京时间 5 月 12 日晚公布 4 月 CPI 同比上涨 3.8%。5 月 13 日三条宽基仍同创年内最高收盘，次日中美元首在北京会晤。","read":"5 月 14 日沪深成交额进一步上升，上涨占比从约 59% 迅速降至约 19%。5 月 27 日全 A 已较高点回落逾 6%，B60 降至约 36%。随后成长指数仍有新高。","refs":["cpi","summit"],"when":null},{"d":"2026-05-21","kind":"overseas","title":"英伟达财报验证算力需求","fact":"英伟达于美国当地 5 月 20 日公布一季度收入 816 亿美元，同比增 85%。首个可反应的 A 股交易日是 5 月 21 日。","read":"产业景气给科技股集中交易提供了背景。5 月 13 日至 6 月 30 日，国内半导体指数涨约 31%，同期全 A 跌约 12%。这个区间呈现出显著的行业分化。","refs":["nv","june-fund"],"when":"5 月 20 日美国发布 · 21 日盘面"},{"d":"2026-06-17","kind":"policy","title":"陆家嘴论坛谈资本市场改革","fact":"证监会主席在陆家嘴论坛讨论投融资协调、服务新质生产力、稳市机制和中长期资金发展。","read":"当天上证、创业板上涨，全 A 下跌，上涨占比约 31%。政策表态和产业成长交易发生在同一时段，参与面已明显窄于 4 月启动期。","refs":["june"],"when":null},{"d":"2026-06-25","kind":"market","title":"创业板创高，仅约 23% 个股上涨","fact":"创业板收盘涨 2.84% 并创年内高点。沪深成交额 3.59 万亿元，全 A 收跌 1.39%。","read":"当日仅约 23% 个股上涨，逾 2000 只样本股创 60 日收盘新低。次日科技回落，科创综指到 6 月 30 日才创最后一个收盘高点。","refs":["june-fund"],"when":null},{"d":"2026-07-17","kind":"market","title":"科技补跌与宽基破位同现","fact":"海外半导体同期明显回落。国内 7 月 15 日公布二季度 GDP 同比增 4.3%，低于一季度的 5.0%。国内半导体 17 日跌约 9.8%，银行和电力相对抗跌。","read":"全 A 于 7 月 8 日跌破 3 月低点，17 日沪指也收破 3 月低点，只有约 8% 的样本上涨。至此宽基、科技和广度共同确认主跌。","refs":["sox","q2"],"when":null},{"d":"2026-07-30","kind":"policy","title":"政策强调加大逆周期调节","fact":"政治局会议提出加快财政支出和债券资金使用，适时调整货币政策工具，培育新兴支柱产业。","read":"7 月 30 日全 A 收跌，8 月初先有广度改善，部分科技与中小盘走出反弹。回升发生在全 A 中期均线斜率仍向下的背景下。","refs":["july"],"when":null},{"d":"2026-08-19","kind":"market","title":"8 月反弹遭遇集中回吐","fact":"8 月 18 日上证摸到阶段最高收盘 3990.30 点。次日，元件、电子化学品领跌，创业板跌 6.26%。","read":"全 A 跌 4.12%，B60 从 50% 降至 34%，涨幅向个股扩散的过程被打断。此后小盘在 9 月又修复一轮，权重与成长未随全 A 刷出更高反弹高点。","refs":[],"when":null},{"d":"2026-09-17","kind":"overseas","title":"美联储加息 25 个基点","fact":"美联储 9 月 16 日宣布将联邦基金利率目标区间上调至 3.75%–4.00%。按北京时间计，A 股首个可反应的交易日为 9 月 17 日。","read":"上证小跌，全 A 微涨。全 A 此后仍在 9 月 22 日创本轮修复高点，同期 B60 一度回到 63%。当天与随后数日的行情只支持有限的即时归因。","refs":["fed"],"when":"9 月 16 日美国发布 · 17 日盘面"},{"d":"2026-10-08","kind":"market","title":"节后开盘打破 9 月低区","fact":"国庆休市后首个交易日，上证收报 3811.90 点，低于 9 月最低收盘 3823.62 点。创业板和科创综指跌幅更大。","read":"成交额较节前一日回升，仍低于此前 20 日均值，约三成个股上涨。其后 10 月 14 日全 A 跌破 8 月中旬以来的整理低区，月底新低继续扩散。","refs":["holiday"],"when":null},{"d":"2026-10-19","kind":"policy","title":"三季度经济增速回升，股市分化","fact":"国家统计局公布三季度 GDP 同比增长 4.5%，比二季度回升 0.2 个百分点，前三季度同比增长 4.6%。","read":"沪指收涨，全 A 和成长指数收跌，B60 约 23%。市场随后在月底进一步下跌，宏观同比好转与股价趋势在这段时间走出不同方向。","refs":["q3"],"when":null},{"d":"2026-10-30","kind":"market","title":"沪指跌破 3600，普跌扩散","fact":"沪指收于 3599.02 点，创业板下跌 4.13%。全 A 跌逾 3%，沪深样本有逾 2500 只创 60 日收盘新低。","read":"当日相对前一日及此前 20 日均值都放量。9 月 22 日至月底的日均成交额只有约 1.60 万亿元，低流动性的趋势中同样会出现放量破位。","refs":[],"when":null},{"d":"2026-11-02","kind":"policy","title":"稳市货币工具先行","fact":"人民银行宣布开展第三批证券基金保险公司互换便利操作，股票回购增持再贷款转为长期制度，利率降至 1%。证监会公布配合安排。","read":"全 A 当天回升约 2.4%，上涨约 84%。反弹到 11 月 11 日 B60 仍只有约 27%，此后宽基再度失守 10 月底低区。","refs":["swap"],"when":null},{"d":"2026-11-09","kind":"policy","title":"首次国常会部署后的盘面检验","fact":"11 月 6 日国常会提出完善资本市场稳市机制、增强股市内在稳定性。以 11 月 9 日作为会议后的首个交易日观察。","read":"全 A 仅微涨，成交低于此前 20 日均值，上涨股票约 39%，沪深融资余额尚未形成持续回升。","refs":["nov6"],"when":"11 月 6 日会议 · 9 日盘面"},{"d":"2026-11-23","kind":"policy","title":"交易所公告下调融资保证金","fact":"沪深交易所于 11 月 22 日公布融资保证金最低比例从 100% 回到 80%，11 月 30 日生效。存续合约可按新规相应下调。","read":"公告后首个交易日全 A 回升 2.85%，成交不足此前 20 日均值。25 日低点再被击穿，公告、落地以及交易行为出现于不同日期。","refs":["nov22","nov22-sz"],"when":"11 月 22 日公告 · 23 日盘面"},{"d":"2026-11-25","kind":"market","title":"缩量普跌，沪指失守 3500","fact":"沪指收于 3476.47 点，创年内最低收盘。全 A 在 26 日继续下探至 1465.675 点，创业板低点日期则是 25 日。","read":"25 日两市约 1.38 万亿元，仅相当此前 20 日成交均值的 85%，约 11% 个股上涨。弱成交与弱承接同现，价格在下一日仍能下探。","refs":[],"when":null},{"d":"2026-11-27","kind":"policy","title":"国常会明确加力发挥国家队稳市作用","fact":"国常会提出优化中央汇金的类平准基金功能，并完善保险、企业年金和社保等中长期资金入市政策。盘中已有公开报道。","read":"全 A 涨 7.32%，创业板涨 11.61%，约 96% 个股上涨。成交较前日放大约五成。披露确认了稳市部署，具体主体当日买入额仍缺直接证据。","refs":["nov27","nov27-noon"],"when":null},{"d":"2026-11-30","kind":"policy","title":"融资新规生效，反弹成交续增","fact":"保证金新规生效。沪深融资余额较上一交易日增加约 570 亿元。同日发布的 11 月官方制造业 PMI 为 49.4%。","read":"全 A 继续上涨，成交扩至 2.32 万亿元。12 月 1 日创业板回撤 2.88%，融资余额仍较前日上升。信用交易活跃与价格持续上行是两个需要分别观察的信号。","refs":["nov22","nov22-sz","pmi"],"when":null},{"d":"2026-12-02","kind":"market","title":"反弹延续检验","fact":"12 月 1 日市场缩量回落。12 月 2 日上证回升 0.40%、创业板回升 0.62%，科创综指涨 2.14%，沪深 300 下跌 0.15%。","read":"沪深当天约 67% 个股上涨，B60 仍约 18%。全 A 当日缺报价，最近一日仍低于下行的 60 日线。现有证据支持把 11 月末暂定为下降中的反弹。","refs":["dec1-close"],"when":null}],"phases":[{"start":"2025-12-31","end":"2026-01-23","tone":"up","label":"上行 · 顺势扩张","title":"开年主升，参与面快速扩大","text":"元旦后多指数放量上涨，贵金属、小金属和半导体轮流活跃。全 A 和中证 1000 阶段涨幅都超过 10%，沪深 300 涨约 1.6%，赚钱效应更多来自中小盘和高弹性行业。","test":"1 月 12 日有 1022 只样本创 60 日收盘新高。1 月 14 日出现年内样本天量与指数分化，收紧融资后板块仍能接力，1 月 23 日的 B60 达到年内样本高位。","anchor":"2026-01-14","refs":["jan-080"],"allAReturn":10.9558,"allAEnd":"2026-01-23","chinext":4.5683,"volume":3.007746666666667,"b60Start":40.9263,"b60End":82.3857,"sectorEnd":"2026-01-23","leaders":[["贵金属",47.3163],["小金属",27.0033]],"laggards":[["银行",-3.9221],["白酒",-2.1635]]},{"start":"2026-01-23","end":"2026-02-27","tone":"flat","label":"上行 · 次级回撤与修复","title":"金属急跌，节后再试前高","text":"2 月 2 日贵金属和油气拖累大盘，全 A 自 1 月 23 日高点回撤约 5%。春节后，中小盘和资源恢复，2 月 27 日全 A 再创阶段高点。","test":"日均额较年初上攻阶段明显下降，2 月末 B60 比 1 月高位少约 9 个百分点。价格重新冲高时，参与度已先出现背离。","anchor":"2026-02-02","refs":["metal"],"allAReturn":0.9483,"allAEnd":"2026-02-27","chinext":-1.1703,"volume":2.4871368421052633,"b60Start":82.3857,"b60End":72.8952,"sectorEnd":"2026-02-27","leaders":[["油气开采及服务",21.2628],["小金属",19.734]],"laggards":[["医药商业",-6.5694],["零售",-4.9214]]},{"start":"2026-02-27","end":"2026-03-23","tone":"down","label":"春季上行受挫 · 深回撤","title":"油价冲击从行业轮动演成普跌","text":"冲突初期油气和煤炭有相对收益，3 月 2 日沪指仍走高。随后下跌波及中小盘、金属和科技，沪指 3 月 20 日失守 4000，23 日跌至 3813.28。","test":"全 A 在不到一个月内回落逾 13%。3 月 23 日只有约 6% 的股票上涨，60 日新低由 2 月末的 63 只升至 2729 只。这一段已经破坏年初结构，春季上行要等重新确认。","anchor":"2026-03-23","refs":["eia","oil"],"allAReturn":-13.2214,"allAEnd":"2026-03-23","chinext":-2.2682,"volume":2.43168125,"b60Start":72.8952,"b60End":15.9028,"sectorEnd":"2026-03-23","leaders":[["油气开采及服务",9.2429],["煤炭开采加工",4.7514]],"laggards":[["小金属",-25.7212],["工业金属",-23.3907]]},{"start":"2026-03-23","end":"2026-05-13","tone":"up","label":"重新上行 · 春季主升","title":"二次承接后，科技拉动行情扩散","text":"3 月 24 日缩量反抽，4 月 3 日再次转弱。4 月 8 日临时停火后量价齐升，电子化学品、元件、半导体领涨春季段，油气从原先的领先转为落后。","test":"4 月 8 日是一轮启动。随后短期和中期广度接力向上，5 月 13 日全 A、上证、中证 1000 同时越过此前高点，主升的证据到这里才完整。","anchor":"2026-04-08","refs":["ceasefire"],"allAReturn":15.7649,"allAEnd":"2026-05-13","chinext":24.824,"volume":2.442,"b60Start":15.9028,"b60End":55.1349,"sectorEnd":"2026-05-13","leaders":[["电子化学品",58.4257],["元件",46.1413]],"laggards":[["油气开采及服务",-16.4331],["煤炭开采加工",-4.1192]]},{"start":"2026-05-13","end":"2026-06-30","tone":"flat","label":"趋势转折 · 赚钱效应收窄","title":"宽基先见顶，科技权重延续强势","text":"5 月 14 日放量下挫，5 月 27 日全 A 跌幅扩大。沪深 300 到 6 月 22 日才创年内高点，创业板、科创综指的最高收盘进一步推迟到 6 月 25 日、30 日。","test":"这段日均成交额仍在 3 万亿元以上，B60 却由 55% 降至 24%。6 月 25 日创业板创新高时全 A 收跌，沪深融资余额升至年内样本高点约 3.00 万亿元。","anchor":"2026-06-25","refs":["cpi","june-fund"],"allAReturn":-12.2255,"allAEnd":"2026-06-30","chinext":7.5373,"volume":3.1253545454545453,"b60Start":55.1349,"b60End":24.0947,"sectorEnd":"2026-06-30","leaders":[["电子化学品",45.1745],["半导体",31.114]],"laggards":[["贵金属",-28.2783],["种植业与林业",-26.4952]]},{"start":"2026-06-30","end":"2026-07-24","tone":"down","label":"下降 · 主跌确认","title":"前期领涨科技补跌，宽基破位","text":"电子化学品、元件和半导体成为下跌最深的行业，油气、保险、银行反而取得正收益。中证 1000 和创业板这段均跌约两成。","test":"全 A 7 月 8 日先破 3 月低点，17 日沪指跟随跌破。7 月 17 日成交较上一日增加，仍低于前 20 日均值。24 日全 A 再创新低，背景是 B60 仅约 9%、60 日线持续向下。","anchor":"2026-07-17","refs":["q2","sox"],"allAReturn":-11.2958,"allAEnd":"2026-07-24","chinext":-19.8457,"volume":2.8009833333333334,"b60Start":24.0947,"b60End":8.7828,"sectorEnd":"2026-07-24","leaders":[["油气开采及服务",14.7883],["保险",12.3152]],"laggards":[["电子化学品",-38.2949],["元件",-33.7322]]},{"start":"2026-07-24","end":"2026-09-22","tone":"rebound","label":"下降 · 两段次级反弹","title":"8 月修复中断，9 月小盘再冲","text":"第一段到 8 月 18 日，上证反弹至 3990.30 点，次日全 A 回吐 4.12%。第二段由 9 月中旬开始，9 月 22 日全 A 抬高反弹高点，元件等局部行业领涨。","test":"本段全 A 上升逾 15%、B60 一度回到 63%。全 A 距 5 月高点仍差约 10%，60 日线整体下行。沪深 300 和创业板区间仍跌，指数间缺少同向确认，随后再次破位。","anchor":"2026-08-19","refs":["july","fed"],"allAReturn":15.3473,"allAEnd":"2026-09-22","chinext":-2.3253,"volume":2.105654761904762,"b60Start":8.7828,"b60End":63.0673,"sectorEnd":"2026-09-22","leaders":[["元件",46.4083],["种植业与林业",36.8639]],"laggards":[["机场航运",-1.0423],["证券",1.1187]]},{"start":"2026-09-22","end":"2026-10-30","tone":"down","label":"下降 · 下台阶","title":"节后破位，成长与小盘领跌","text":"10 月 8 日上证跌破 9 月收盘低区，10 月 14 日全 A 跌破 8 月中旬以来的整理低区，月底上证失守 3600。银行和白酒取得正收益，电子行业再次大幅下行。","test":"典型的低流动性下台阶。阶段日均成交额约 1.60 万亿元，创业板跌约 29%，B60 降至约 12%。10 月 30 日放量普跌说明破位本身也能释放成交。","anchor":"2026-10-08","refs":["holiday","q3"],"allAReturn":-15.4876,"allAEnd":"2026-10-30","chinext":-29.0095,"volume":1.5954590909090909,"b60Start":63.0673,"b60End":11.7831,"sectorEnd":"2026-10-30","leaders":[["银行",5.1213],["白酒",3.616]],"laggards":[["电子化学品",-33.113],["元件",-32.4487]]},{"start":"2026-10-30","end":"2026-11-11","tone":"rebound","label":"下降 · 弱修复","title":"稳市工具先出台，反弹集中在题材","text":"11 月 2 日互换便利与回购增持再贷款有新安排，11 月 6 日国常会部署稳市。影视、游戏、光伏反弹，宽基在 11 月上旬短暂修复。","test":"全 A 自 10 月底反弹约 7.7%，B60 只回到约 27%，日均成交约 1.75 万亿元。11 月 17 日全 A 再度收破 10 月底低点，修复失效。","anchor":"2026-11-02","refs":["swap","nov6"],"allAReturn":7.6989,"allAEnd":"2026-11-11","chinext":6.5643,"volume":1.7452375,"b60Start":11.7831,"b60End":26.529,"sectorEnd":"2026-11-11","leaders":[["影视院线",28.9587],["游戏",19.9953]],"laggards":[["油气开采及服务",-3.836],["港口航运",-1.7752]]},{"start":"2026-11-11","end":"2026-11-26","tone":"down","label":"下降 · 缩量探底","title":"个股先大面积创新低，指数随后破位","text":"11 月 20 日有 3797 只样本创 60 日收盘新低，B60 降至约 8%。11 月 23 日反抽后，25 日上证收盘跌破 3500，26 日全 A 创年内收盘低点。","test":"沪深融资余额从 6 月 25 日约 3.00 万亿元缩到 11 月 26 日约 2.10 万亿元。阶段成交额偏低，银行、保险相对抗跌。广度的极端读数早于全 A 最低收盘，单靠缩量无法判断卖压是否结束。","anchor":"2026-11-25","refs":["nov22"],"allAReturn":-16.1291,"allAEnd":"2026-11-26","chinext":-14.8613,"volume":1.5030363636363635,"b60Start":26.529,"b60End":8.035,"sectorEnd":"2026-11-26","leaders":[["银行",3.0162],["保险",0.1104]],"laggards":[["光伏设备",-22.9953],["游戏",-22.9629]]},{"start":"2026-11-26","end":"2026-12-02","tone":"rebound","label":"下降 · 放量修复","title":"稳市信号、信用交易和科技反弹共现","text":"11 月 27 日国常会明确加力发挥国家队稳市作用，当天科技领涨并带动近乎普涨。11 月 30 日融资新规生效，成交和融资余额继续扩大。随后两个交易日一个回撤、一个回升。","test":"全 A 到 12 月 1 日较 11 月低点涨约 10%，仍低于下行的 60 日线。12 月 2 日沪深 B60 仅约 18%，中期修复距离 8–9 月反弹的参与水平仍远。","anchor":"2026-11-27","refs":["nov27","nov22"],"allAReturn":10.1432,"allAEnd":"2026-12-01","chinext":13.4475,"volume":2.0101,"b60Start":8.035,"b60End":18.1164,"sectorEnd":"2026-12-01","leaders":[["电子化学品",21.9185],["半导体",20.7153]],"laggards":[["银行",-1.6177],["公路铁路运输",1.0769]]}],"cases":[{"d":"2026-01-14","title":"天量下的分歧","text":"上证跌、全 A 涨。成交创年内样本峰值，融资政策开始降温，随后全 A 仍继续走高。天量揭示换手与分歧，需要看后续是否还能突破。"},{"d":"2026-04-08","title":"放量普涨后的延续","text":"临时停火后个股同步回升，后续有更高的价格高点和持续扩大的中期广度。成交额的抬升最终伴随了更广的趋势参与。"},{"d":"2026-06-25","title":"放量创新高时，股票普跌","text":"创业板创高，全 A 收跌，60 日新低远多于新高。大成交额主要出现在行情高度分化的背景，指数新高的代表性下降。"},{"d":"2026-07-17","title":"较昨日放量，仍低于近期成交水位","text":"较上一日成交增加约 10%，仅达到前 20 日均值的 84%。科技补跌、沪指破位和个股普跌提供了比单一量能标签更强的趋势证据。"},{"d":"2026-11-25","title":"缩量破位","text":"昨日成交约 1.65 万亿元，当日降到 1.38 万亿元，价格和广度同步恶化。低成交也可能出现在买方承接不足时。"},{"d":"2026-11-27","title":"放量普涨后的反转检验","text":"普涨力度与 4 月 8 日接近。到 12 月 2 日，B20 已回升至约 40%，B60 仅约 18%，短期修复与中期修复还存在时间差。"}],"policies":[{"title":"年初抑制杠杆扩张","number":"80% → 100%","text":"1 月 14 日公告，19 日实施。沪深融资买入额由公告日 4,486 亿元降到实施日 2,663 亿元。全 A 到 2 月末才结束这一轮上行，政策首先改变新增合约门槛。","refs":["jan-080","jan-rule"]},{"title":"下跌期间增加稳市支持","number":"11 月 2 日 → 6 日 → 27 日","text":"先推出互换便利与回购增持再贷款安排，随后明确完善稳市机制，月底进一步点名中央汇金、分红回购和中长期资金。月初反弹后仍创新低，27 日则出现明显放量普涨。","refs":["swap","nov6","nov27"]},{"title":"月底释放融资空间","number":"100% → 80%","text":"11 月 22 日公告，30 日生效。生效日沪深融资余额增加约 570 亿元，12 月 1 日再增约 155 亿元，同日股价回撤。买方身份与政策的独立贡献仍待直接证据。","refs":["nov22","nov22-sz"]}],"months":[{"name":"2026-01","d0":"2025-12-31","d1":"2026-01-30","days":20,"r":[7.8384,3.757,1.6501,8.684,4.4701,11.9665],"rDates":["2026-01-30","2026-01-30","2026-01-30","2026-01-30","2026-01-30","2026-01-30"],"v":3.0144349999999998,"b60":64.2289},{"name":"2026-02","d0":"2026-01-30","d1":"2026-02-27","days":14,"r":[3.8665,1.0912,0.0915,3.7067,-1.0773,0.9393],"rDates":["2026-02-27","2026-02-27","2026-02-27","2026-02-27","2026-02-27","2026-02-27"],"v":2.2916499999999997,"b60":72.8952},{"name":"2026-03","d0":"2026-02-27","d1":"2026-03-31","days":22,"r":[-9.7223,-6.5104,-5.5321,-10.9918,-3.7867,-12.4985],"rDates":["2026-03-31","2026-03-31","2026-03-31","2026-03-31","2026-03-31","2026-03-31"],"v":2.31245,"b60":22.3648},{"name":"2026-04","d0":"2026-03-31","d1":"2026-04-30","days":21,"r":[6.3258,5.6605,8.0282,10.0015,15.4538,20.5025],"rDates":["2026-04-30","2026-04-30","2026-04-30","2026-04-30","2026-04-30","2026-04-30"],"v":2.3419,"b60":43.1302},{"name":"2026-05","d0":"2026-04-30","d1":"2026-05-29","days":18,"r":[-3.4851,-1.06,1.7643,0.3196,9.812,6.1604],"rDates":["2026-05-29","2026-05-29","2026-05-29","2026-05-29","2026-05-29","2026-05-29"],"v":3.1797944444444446,"b60":31.0137},{"name":"2026-06","d0":"2026-05-29","d1":"2026-06-30","days":21,"r":[-4.8203,0.6348,1.7847,4.7694,7.5474,21.7222],"rDates":["2026-06-30","2026-06-30","2026-06-30","2026-06-30","2026-06-30","2026-06-30"],"v":3.111404761904762,"b60":24.0947},{"name":"2026-07","d0":"2026-06-30","d1":"2026-07-31","days":23,"r":[-7.4504,-6.4023,-7.857,-19.6858,-22.9983,-27.7919],"rDates":["2026-07-31","2026-07-31","2026-07-31","2026-07-31","2026-07-31","2026-07-31"],"v":2.6826304347826087,"b60":20.2249},{"name":"2026-08","d0":"2026-07-31","d1":"2026-08-31","days":21,"r":[9.3111,4.0194,0.804,9.8214,2.8325,8.7833],"rDates":["2026-08-31","2026-08-31","2026-08-31","2026-08-31","2026-08-31","2026-08-31"],"v":2.238785714285714,"b60":58.1432},{"name":"2026-09","d0":"2026-08-31","d1":"2026-09-30","days":21,"r":[-2.1758,-3.615,-5.783,-6.0692,-8.8233,-8.3108],"rDates":["2026-09-30","2026-09-30","2026-09-30","2026-09-30","2026-09-30","2026-09-30"],"v":1.814652380952381,"b60":50.4987},{"name":"2026-10","d0":"2026-09-30","d1":"2026-10-30","days":17,"r":[-12.6251,-6.3291,-8.5394,-15.586,-23.017,-21.7005],"rDates":["2026-10-30","2026-10-30","2026-10-30","2026-10-30","2026-10-30","2026-10-30"],"v":1.596035294117647,"b60":11.7831},{"name":"2026-11","d0":"2026-10-30","d1":"2026-11-30","days":21,"r":[0.5759,2.0971,3.2321,1.6844,5.3261,11.9072],"rDates":["2026-11-30","2026-11-30","2026-11-30","2026-11-30","2026-11-30","2026-11-30"],"v":1.6580095238095238,"b60":18.1871},{"name":"2026-12","d0":"2026-11-30","d1":"2026-12-02","days":2,"r":[-1.0794,-0.1833,-0.9291,0.2662,-2.2768,-0.6614],"rDates":["2026-12-01","2026-12-02","2026-12-02","2026-12-02","2026-12-02","2026-12-02"],"v":1.8587500000000001,"b60":18.1164}],"sources":{"jan-rule":["上交所 · 1 月融资保证金通知","https://www.sse.com.cn/lawandrules/sselawsrules2025/repeal/rules/c/c_20260114_10838655.shtml"],"jan-080":["上交所 · 沪深北交易所调高融资保证金","https://www.sse.com.cn/aboutus/mediacenter/hotandd/c/c_20260114_10805178.shtml"],"jan-market":["证券时报 · 首日行情","https://www.stcn.com/article/detail/3572439.html"],"metal":["21 世纪经济报道 · 2 月 2 日贵金属盘中行情","https://finance.sina.com.cn/roll/2026-02-02/doc-inhkkzkc7476900.shtml"],"eia":["美国 EIA · 中东冲突及一季度油价","https://www.eia.gov/TodayinEnergy/detail.php?id=67424"],"report":["国家发改委 · 两会增长目标解读","https://www.ndrc.gov.cn/wsdwhfz/202603/t20260312_1404111_ext.html"],"fiscal":["教育部转载 · 3 月 5 日政府工作报告全文","https://www.moe.gov.cn/jyb_xwfb/xw_zt/moe_357/2026/2026_zt03/baogao/202603/t20260314_1430876.html"],"oil":["国家发改委 · 3 月 23 日国内成品油临时调控","https://www.ndrc.gov.cn/xwdt/xwfb/202603/t20260323_1404296.html"],"ceasefire":["外交部 · 对美伊临时停火的回应","https://www.fmprc.gov.cn/fyrbt_673021/202604/t20260408_11888456.shtml"],"april":["新华社 · 4 月中央政治局会议通稿","https://www.drc.gov.cn/DocView.aspx?chnid=378&docid=2909859&leafid=1333"],"cpi":["美国劳工统计局 · 4 月 CPI 与发布时间","https://www.bls.gov/news.release/archives/cpi_05122026.htm"],"summit":["外交部 · 5 月 14 日中美元首会晤","https://www.mfa.gov.cn/web/wjb_673085/zzjg_673183/xws_674681/xgxw_674683/202605/t20260514_11910264.shtml"],"nv":["英伟达 · 2027 财年一季报","https://investor.nvidia.com/news/press-release-details/2026/NVIDIA-Announces-Financial-Results-for-First-Quarter-Fiscal-2027/default.aspx"],"june":["证监会 · 6 月 17 日陆家嘴论坛讲话","https://www.csrc.gov.cn/csrc/c106311/c7639684/content.shtml"],"june-fund":["富国基金 · 中报披露的上半年市场回顾","https://static.cninfo.com.cn/finalpage/2026-08-31/1225532068.PDF#page=13"],"q2":["国家统计局 · 上半年经济发布会","https://www.stats.gov.cn/sj/xwfbh/fbhwd/202607/t20260715_1964121.html"],"sox":["期货日报 · 7 月 17 日市场与海外半导体回顾","https://finance.sina.com.cn/money/future/2026-07-17/doc-iniiccva1465659.shtml"],"july":["新华社 · 7 月中央政治局会议通稿","https://www.mofcom.gov.cn/xwfb/ldrhd/art/2026/art_dcfec879a7644809935e53a2147e9f5d.html"],"fed":["美联储 · 9 月 16 日加息决议","https://www.federalreserve.gov/newsevents/pressreleases/monetary20260916a.htm"],"holiday":["上交所 · 中秋和国庆休市安排","https://www.sse.com.cn/disclosure/announcement/general/c/c_20260915_10832273.shtml"],"q3":["国家统计局 · 三季度 GDP 和经济运行","https://www.stats.gov.cn/zwfwck/sjfb/202610/t20261019_1965653.html"],"swap":["证监会 · 11 月 2 日稳市场稳预期答记者问","https://www.csrc.gov.cn/csrc/c100028/c7668092/content.shtml"],"nov6":["上海市委金融办 · 11 月 6 日国常会部署","https://jrj.sh.gov.cn/ZXYW178/20261109/5cc42a8e7e6945389097416b1b5ae6d4.html"],"nov22":["上交所 · 11 月融资保证金通知","https://www.sse.com.cn/lawandrules/sselawsrules2025/trade/specific/margin/c/c_20261122_10838633.shtml"],"nov22-sz":["深交所 · 11 月融资保证金通知","https://www.szse.cn/disclosure/notice/t20261122_623985.html"],"nov27":["证监会转载新华社 · 11 月 27 日国常会通稿","https://www.csrc.gov.cn/csrc/c100028/c7673432/content.shtml"],"nov27-noon":["北京日报 · 13:56 公开转载","https://xinwen.bjd.com.cn/content/s6b091b80e4b0e42f8f036b7a.html"],"pmi":["国家统计局 · 11 月制造业 PMI","https://www.stats.gov.cn/sj/zxfbhjd/202611/t20261130_1965955.html"],"dec1-close":["21 世纪经济报道 · 12 月 1 日收盘交叉核对","https://finance.eastmoney.com/a/202612013944012759.html"]}}</script>
+<script>
+"use strict";
+
+const {days, meta, events, phases, cases, policies, months, sources}
+  = JSON.parse(document.querySelector("#report-data").textContent);
+const names = ["同花顺全 A", "上证指数", "沪深 300", "中证 1000", "创业板指", "科创综指"];
+const colors = ["#203442", "#3b64aa", "#197d78", "#7760aa", "#bc4f38", "#986518"];
+const kindName = {policy: "国内政策", overseas: "外部事件", market: "盘面转折"};
+const kindColor = {policy: "#367e70", overseas: "#9d6e32", market: "#526da4"};
+const washes = {up: "#fbf0eb", down: "#edf5ef", flat: "#f6f1e6", rebound: "#ecf2fa"};
+const dates = new Map(days.map((q, i) => [q.d, i]));
+const byId = id => document.getElementById(id);
+const fullLast = days.length - 1;
+const firstEvent = events.findIndex(event => event.d === "2026-05-13");
+const state = {
+  start: 0, end: fullLast, point: dates.get(events[firstEvent].d), hover: null,
+  event: firstEvent, series: new Set([0, 1, 4]), means: false, mode: "breadth",
+  category: "all", range: "full",
+};
+const calendar = byId("window");
+const chart = byId("main-plot");
+let geometry;
+let frame = 0;
+
+const num = (x, n = 1) => x == null ? "—" : x.toLocaleString("zh-CN", {
+  minimumFractionDigits: n, maximumFractionDigits: n,
+});
+const signed = (x, n = 2) => x == null ? "—" : (x > 0 ? "+" : "") + num(x, n) + "%";
+const percent = (x, n = 1) => x == null ? "—" : num(x, n) + "%";
+const tone = x => x > 0 ? "up" : x < 0 ? "down" : "";
+const md = d => d == null ? "—" : (+d.slice(5, 7)) + "/" + (+d.slice(8, 10));
+const chineseDay = d => d == null ? "—" : (+d.slice(5, 7)) + " 月 " + (+d.slice(8, 10)) + " 日";
+const escapeHtml = x => String(x ?? "").replace(/[&<>"']/g, c => ({
+  "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
+})[c]);
+const entry = (label, value, footer) => "<div><dt>" + label + "</dt><dd>" + value
+  + "</dd>" + (footer ? "<small>" + footer + "</small>" : "") + "</div>";
+const colored = (x, n = 2) => "<span class='" + tone(x) + "'>" + signed(x, n) + "</span>";
+const aRow = days[dates.get(meta.lastAllA)];
+const latest = days.at(-1);
+
+function links(ids) {
+  if (!ids.length) return "";
+  return "<div class='references'>" + ids.map(id => {
+    const [title, url] = sources[id];
+    return "<a href='" + escapeHtml(url) + "' target='_blank' rel='noopener noreferrer'>"
+      + escapeHtml(title) + "</a>";
+  }).join("") + "</div>";
+}
+
+function dailySummary(row) {
+  return "全 A " + signed(row.chg[0]) + " · 上证 " + signed(row.chg[1])
+    + " · 创业板 " + signed(row.chg[4]) + "。成交 " + num(row.v, 2)
+    + " 万亿元（前 20 日均值的 " + num(row.vr, 2) + " 倍），上涨 " + percent(row.adv)
+    + "，B60 " + percent(row.b60) + "。";
+}
+
+function indicators() {
+  byId("hero-period").textContent = "2026 年 " + chineseDay(meta.first) + "至 "
+    + chineseDay(meta.last) + "收盘 · " + meta.stockDays + " 个交易日";
+  byId("hero-a-date").textContent = chineseDay(meta.lastAllA);
+  byId("hero-metrics").innerHTML = [
+    entry("上证指数年内", colored(latest.r[1]), num(latest.p[1], 2) + " 点 · " + md(latest.d)),
+    entry("全 A 年内", colored(aRow.r[0]), num(aRow.p[0], 2) + " 点 · " + md(aRow.d)),
+    entry("全 A 年内最大回撤", colored(meta.drawdown), md(meta.peak) + " 收盘高点 → " + md(meta.trough) + " 收盘低点"),
+    entry("沪深股票 B60", "<span class='down'>" + percent(latest.b60) + "</span>",
+          md(latest.d) + " · " + num(latest.n60, 0) + " 只有效样本"),
+  ].join("");
+}
+
+function renderLegend() {
+  byId("index-legend").innerHTML = names.map((name, i) => {
+    const active = state.series.has(i);
+    return "<button type='button' class='button' data-series='" + i + "' aria-pressed='" + active + "'"
+      + (active && state.series.size === 1 ? " disabled" : "")
+      + "><span class='swatch' style='--series:" + colors[i] + "'></span>" + name + "</button>";
+  }).join("") + "<button type='button' class='button' data-means aria-pressed='" + state.means + "'>全 A 均线</button>";
+}
+
+function handleLegend(button) {
+  if (button.hasAttribute("data-means")) {
+    state.means = !state.means;
+    if (state.means) state.series.add(0);
+  } else {
+    const i = Number(button.dataset.series);
+    if (state.series.has(i)) {
+      state.series.delete(i);
+      if (i === 0) state.means = false;
+    } else state.series.add(i);
+  }
+  renderLegend();
+  byId("index-legend").querySelector(button.hasAttribute("data-means")
+    ? "[data-means]" : "[data-series='" + button.dataset.series + "']")?.focus();
+  requestDraw();
+}
+
+function renderInspector() {
+  const el = byId("inspector");
+  const e = events[state.event];
+  const day = e ? days[dates.get(e.d)] : days[state.point];
+  if (!e) {
+    el.innerHTML = "<div class='inspector-top'><time>" + day.d + "</time></div><h3>当日行情</h3>"
+      + "<p>" + dailySummary(day) + "</p><h4>截面数据</h4><p>上涨 " + num(day.up, 0)
+      + " 家，下跌 " + num(day.down, 0) + " 家。60 日新高 " + num(day.nh, 0) + " 家，新低 "
+      + num(day.nl, 0) + " 家。沪深融资余额 " + num(day.margin, 3) + " 万亿元。</p>";
+    return;
+  }
+  el.innerHTML = "<div class='inspector-top'><span class='kind " + e.kind + "'>" + kindName[e.kind] + "</span>"
+    + "<time datetime='" + e.d + "'>" + escapeHtml(e.when ?? e.d) + "</time></div>"
+    + "<h3>" + escapeHtml(e.title) + "</h3><h4>发生了什么</h4><p>" + escapeHtml(e.fact) + "</p>"
+    + "<h4>该交易日</h4><p class='numbers'>" + dailySummary(day) + "</p>"
+    + "<h4>放回走势看</h4><p>" + escapeHtml(e.read) + "</p>" + links(e.refs)
+    + "<button type='button' class='button' id='around'>放大节点前后</button>";
+}
+
+function renderEvents() {
+  for (const button of byId("categories").querySelectorAll("button")) {
+    button.setAttribute("aria-pressed", button.dataset.category === state.category);
+  }
+  byId("event-list").innerHTML = events.map((e, i) => {
+    if (state.category !== "all" && e.kind !== state.category) return "";
+    return "<button type='button' data-event='" + i + "' class='event-card " + e.kind
+      + "' aria-pressed='" + (i === state.event) + "'><span class='numbers'>" + md(e.d) + " · "
+      + kindName[e.kind] + "</span><strong>" + escapeHtml(e.title) + "</strong></button>";
+  }).join("");
+}
+
+function setSelectedEvent(scroll) {
+  const list = byId("event-list");
+  for (const button of list.querySelectorAll("button")) {
+    button.setAttribute("aria-pressed", Number(button.dataset.event) === state.event);
+  }
+  const active = list.querySelector("[aria-pressed='true']");
+  if (active && scroll) list.scrollLeft = Math.max(0, active.offsetLeft - list.firstElementChild.offsetLeft - 12);
+}
+
+function renderReadout() {
+  const q = days[state.hover ?? state.point];
+  const returnIndex = q.chg[0] == null ? 1 : 0;
+  const direction = colored(q.chg[returnIndex]);
+  byId("readout").innerHTML = [
+    entry("交易日", q.d.slice(5)),
+    entry(names[returnIndex] + " · 当日", direction),
+    entry("沪深成交额 · 较 20 日", num(q.v, 2) + " 万亿 · " + num(q.vr, 2) + "×"),
+    entry("上涨占比", percent(q.adv)),
+    entry("B20 / B60", percent(q.b20, 0) + " / " + percent(q.b60, 0)),
+  ].join("");
+}
+
+function axisRange(min, max, count, floorStep) {
+  const desired = Math.max(floorStep, (max - min) / count);
+  const unit = Math.pow(10, Math.floor(Math.log10(desired)));
+  const step = ([1, 2, 2.5, 5, 10].find(n => n * unit >= desired) ?? 10) * unit;
+  return [Math.floor(min / step) * step, Math.ceil(max / step) * step, step];
+}
+
+function fitCanvas(canvas) {
+  const width = canvas.clientWidth;
+  const height = canvas.clientHeight;
+  if (width < 100 || height < 60) return null;
+  const dpr = Math.min(2, devicePixelRatio || 1);
+  if (canvas.width !== Math.round(width * dpr) || canvas.height !== Math.round(height * dpr)) {
+    canvas.width = Math.round(width * dpr);
+    canvas.height = Math.round(height * dpr);
+  }
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return null;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, width, height);
+  ctx.lineJoin = "round";
+  ctx.lineCap = "round";
+  return {ctx, width, height};
+}
+
+function rule(ctx, xa, ya, xb, yb, color, width = 1, dash = []) {
+  ctx.beginPath();
+  ctx.setLineDash(dash);
+  ctx.strokeStyle = color;
+  ctx.lineWidth = width;
+  ctx.moveTo(xa, ya);
+  ctx.lineTo(xb, yb);
+  ctx.stroke();
+  ctx.setLineDash([]);
+}
+
+function label(ctx, x, y, text, color = "#50636c", fontSize = 11, align = "left") {
+  ctx.fillStyle = color;
+  ctx.font = fontSize + "px 'Microsoft YaHei UI', system-ui, sans-serif";
+  ctx.textAlign = align;
+  ctx.textBaseline = "middle";
+  ctx.fillText(text, x, y);
+}
+
+function dot(ctx, x, y, radius, fill, stroke = null) {
+  ctx.beginPath();
+  ctx.arc(x, y, radius, 0, Math.PI * 2);
+  ctx.fillStyle = fill;
+  ctx.fill();
+  if (stroke) {
+    ctx.lineWidth = 1.5;
+    ctx.strokeStyle = stroke;
+    ctx.stroke();
+  }
+}
+
+function trace(ctx, from, to, accessor, x, y, color, width, dash = []) {
+  ctx.beginPath();
+  ctx.strokeStyle = color;
+  ctx.lineWidth = width;
+  ctx.setLineDash(dash);
+  let drawing = false;
+  for (let i = from; i <= to; i++) {
+    const value = accessor(days[i]);
+    if (value == null) {
+      drawing = false;
+      continue;
+    }
+    if (drawing) ctx.lineTo(x(i), y(value));
+    else ctx.moveTo(x(i), y(value));
+    drawing = true;
+  }
+  ctx.stroke();
+  ctx.setLineDash([]);
+}
+
+function drawHero() {
+  const fitted = fitCanvas(byId("hero-plot"));
+  if (!fitted) return;
+  const {ctx, width, height} = fitted;
+  const high = days[dates.get(meta.peak)];
+  const low = days[dates.get(meta.trough)];
+  const end = dates.get(meta.lastAllA);
+  const x = i => 6 + i / end * (width - 12);
+  const y = v => 9 + (high.r[0] + 3.8 - v) / (high.r[0] - low.r[0] + 7.5) * (height - 22);
+  rule(ctx, 6, y(0), width - 6, y(0), "#54736e", 1, [3, 4]);
+  trace(ctx, 0, end, r => r.r[0], x, y, "#a5d9c3", 2);
+  const hx = x(dates.get(high.d));
+  const ly = y(low.r[0]);
+  for (const [q, xx] of [[high, hx], [low, x(dates.get(low.d))]]) {
+    dot(ctx, xx, y(q.r[0]), 3.4, "#efb485", "#2c514b");
+  }
+  label(ctx, hx + 9, Math.max(10, y(high.r[0]) - 10), md(high.d) + " " + signed(high.r[0], 1), "#f2d7b7", 11);
+  label(ctx, x(dates.get(low.d)) - 7, Math.min(height - 8, ly + 8), md(low.d) + " " + signed(low.r[0], 1), "#f2d7b7", 11, "right");
+}
+
+function chartTicks(start, end, width) {
+  const span = end - start;
+  if (span <= 62) {
+    const intervals = Math.min(span, width < 540 ? 4 : 7);
+    return Array.from({length: intervals + 1}, (_, i) => {
+      const ix = start + Math.round(span * i / Math.max(1, intervals));
+      return [ix, md(days[ix].d)];
+    });
+  }
+  const ticks = [];
+  let previous = "";
+  for (let i = start; i <= end; i++) {
+    const month = days[i].d.slice(0, 7);
+    if (month === previous) continue;
+    previous = month;
+    const n = +month.slice(5);
+    if (month < "2026-01" || (width < 630 && n % 2 === 0)) continue;
+    ticks.push([i, n + "月"]);
+  }
+  return ticks;
+}
+
+function draw() {
+  const fitted = fitCanvas(chart);
+  if (!fitted) return;
+  const {ctx, width, height} = fitted;
+  const {start, end} = state;
+  const narrow = width < 490;
+  const pad = narrow ? 40 : 51;
+  const right = width - 9;
+  const w = right - pad;
+  const stepX = w / (end - start);
+  const x = i => pad + (i - start) * stepX;
+  const priceTop = 22;
+  const priceBot = Math.round(height * .47);
+  const markerY = priceBot + 13;
+  const volTop = priceBot + 40;
+  const volBot = Math.round(height * .71);
+  const lowTop = volBot + 27;
+  const lowBot = height - 25;
+  const range = days.slice(start, end + 1);
+  const series = Array.from(state.series);
+  const values = range.flatMap(r => series.map(i => r.r[i])
+    .concat(state.means ? [r.ma20, r.ma60] : [])).filter(v => v != null);
+  const [pMin, pMax, pStep] = values.length
+    ? axisRange(Math.min(...values) - .4, Math.max(...values) + .4, 5, 1) : [-2, 2, 1];
+  const vMax = Math.ceil(Math.max(...range.map(r => Math.max(r.v || 0, (r.v / r.vr) || 0))));
+  const scale = (lo, hi, top, bottom) => value => bottom - (value - lo) / (hi - lo) * (bottom - top);
+  const py = scale(pMin, pMax, priceTop, priceBot);
+  const vy = scale(0, vMax, volTop, volBot);
+  const mode = state.mode;
+  let ly, lTicks, middle, bottomTitle;
+  if (mode === "breadth") {
+    ly = scale(0, 100, lowTop, lowBot);
+    lTicks = [0, 50, 100];
+    middle = 50;
+    bottomTitle = narrow ? "广度 %  ·  B20 / B60" : "市场广度 %  ·  B20 蓝线 / B60 绿线";
+  } else if (mode === "extremes") {
+    const peak = Math.max(...range.flatMap(r => [r.nh ?? 0, r.nl ?? 0]));
+    const bound = Math.max(500, Math.ceil(peak / 500) * 500);
+    ly = scale(-bound, bound, lowTop, lowBot);
+    lTicks = [-bound, 0, bound];
+    middle = 0;
+    bottomTitle = narrow ? "60 日新高↑  新低↓" : "60 日收盘新高与新低 · 家数（新低向下）";
+  } else {
+    const observed = range.map(q => q.margin).filter(v => v != null);
+    const [m0, m1, mstep] = observed.length
+      ? axisRange(Math.min(...observed) - .01, Math.max(...observed) + .01, 3, .05)
+      : [2, 3, .25];
+    ly = scale(m0, m1, lowTop, lowBot);
+    lTicks = [];
+    for (let k = m0; k <= m1 + 1e-8; k += mstep) lTicks.push(k);
+    bottomTitle = "沪深融资余额 · 万亿元";
+  }
+
+  for (const p of phases) {
+    const a = Math.max(start, dates.get(p.start));
+    const b = Math.min(end, dates.get(p.end));
+    if (a >= b) continue;
+    ctx.fillStyle = washes[p.tone];
+    ctx.fillRect(x(a), priceTop, x(b) - x(a), priceBot - priceTop);
+  }
+  const grid = "#e0e5de";
+  const dashGrid = "#9aada7";
+  const horizontal = (y, text, important) => {
+    rule(ctx, pad, y, right, y, important ? dashGrid : grid, 1, important ? [4, 4] : []);
+    label(ctx, pad - 6, y, text, "#53676e", 10, "right");
+  };
+  for (const [i, day] of chartTicks(start, end, width)) {
+    rule(ctx, x(i), priceTop, x(i), lowBot, grid);
+    const edge = i === start ? "left" : i === end ? "right" : "center";
+    label(ctx, x(i), lowBot + 14, day, "#53676e", 10, edge);
+  }
+  for (let k = pMin; k <= pMax + 1e-8; k += pStep) {
+    horizontal(py(k), (k > 0 ? "+" : "") + num(Math.abs(k) < 1e-8 ? 0 : k, pStep % 1 ? 1 : 0), Math.abs(k) < 1e-8);
+  }
+  for (let k = 0; k <= vMax; k++) horizontal(vy(k), num(k, 0), false);
+  for (const k of lTicks) {
+    const value = mode === "margin" ? num(k, 2)
+      : mode === "extremes" && k !== 0 ? num(Math.abs(k) / 1000, Number.isInteger(k / 1000) ? 0 : 1) + "千"
+      : num(k, 0);
+    horizontal(ly(k), value, middle === k);
+  }
+  label(ctx, pad, 10, narrow ? "累计涨跌 % · 2025 年末起算" : "累计涨跌 % · 相对 2025 年 12 月 31 日收盘", "#2c424d", 11);
+  label(ctx, pad, volTop - 10, "成交额 · 万亿元", "#2c424d", 11);
+  label(ctx, right, volTop - 10, "虚线 前20日均值", "#626c69", 10, "right");
+  label(ctx, pad, lowTop - 10, bottomTitle, "#2c424d", 11);
+
+  const barW = Math.max(1, Math.min(10, stepX * .67));
+  for (let i = start; i <= end; i++) {
+    const q = days[i];
+    const x0 = Math.min(right - barW, Math.max(pad, x(i) - barW / 2));
+    if (q.v != null) {
+      ctx.fillStyle = (q.chg[0] ?? q.chg[1]) >= 0 ? "#ce8f7e" : "#79a89b";
+      ctx.fillRect(x0, vy(q.v), barW, volBot - vy(q.v));
+    }
+    if (mode === "extremes" && q.nh != null) {
+      ctx.fillStyle = "#c6816c";
+      ctx.fillRect(x0, ly(q.nh), barW, ly(0) - ly(q.nh));
+      ctx.fillStyle = "#6b9c8d";
+      ctx.fillRect(x0, ly(0), barW, ly(-q.nl) - ly(0));
+    }
+  }
+  trace(ctx, start, end, q => q.vr ? q.v / q.vr : null, x, vy, "#596c66", 1.2, [3, 3]);
+  if (mode === "breadth") {
+    trace(ctx, start, end, q => q.b20, x, ly, "#5378bd", 1.4);
+    trace(ctx, start, end, q => q.b60, x, ly, "#1b7668", 1.65);
+  } else if (mode === "margin") {
+    trace(ctx, start, end, q => q.margin, x, ly, "#8d642a", 1.8);
+  }
+
+  if (state.means) {
+    trace(ctx, start, end, q => q.ma20, x, py, "#738c9d", 1.15, [4, 3]);
+    trace(ctx, start, end, q => q.ma60, x, py, "#8c703f", 1.22, [6, 3]);
+    label(ctx, right, 10, narrow ? "MA20 / MA60" : "均线 MA20 蓝灰 / MA60 棕", "#776446", 10, "right");
+  }
+  for (const i of [...series.filter(id => id !== 0), ...series.filter(id => id === 0)]) {
+    trace(ctx, start, end, q => q.r[i], x, py, colors[i], i === 0 ? 2.25 : 1.65);
+  }
+
+  const point = state.hover ?? state.point;
+  const px = x(point);
+  rule(ctx, px, priceTop, px, lowBot, "#627a75", 1, [3, 4]);
+  for (const i of series) {
+    const value = days[point].r[i];
+    if (value != null) dot(ctx, px, py(value), 3.7, colors[i], "#fffefa");
+  }
+  const markers = [];
+  for (const [i, e] of events.entries()) {
+    const d = dates.get(e.d);
+    if (d < start || d > end || (state.category !== "all" && e.kind !== state.category)) continue;
+    const active = i === state.event;
+    markers.push({i, x: x(d)});
+    dot(ctx, x(d), markerY, active ? 5.7 : 3.45, kindColor[e.kind], active ? "#fff" : null);
+    if (active) label(ctx, x(d), markerY + 12, md(e.d), "#2f4c54", 9,
+      d === start ? "left" : d === end ? "right" : "center");
+  }
+  geometry = {pad, right, stepX, markerY, markers};
+  renderReadout();
+}
+
+function requestDraw() {
+  if (frame) return;
+  frame = requestAnimationFrame(() => {
+    frame = 0;
+    draw();
+  });
+}
+
+function setRange(key, a, b, focus) {
+  state.start = a;
+  state.end = b;
+  state.range = key;
+  state.hover = null;
+  state.point = Math.max(a, Math.min(b, focus ?? state.point));
+  const active = events[state.event];
+  const oldDate = active && dates.get(active.d);
+  if (oldDate == null || oldDate < a || oldDate > b || oldDate !== state.point) {
+    state.event = events.findIndex(e => dates.get(e.d) === state.point);
+  }
+  calendar.value = key;
+  const q0 = days[a].d;
+  const q1 = days[b].d;
+  const status = key.startsWith("phase:") ? " · " + phases[+key.split(":")[1]].label : "";
+  byId("range-label").textContent = q0 + " → " + q1 + status;
+  renderInspector();
+  setSelectedEvent(true);
+  requestDraw();
+}
+
+function chooseRange(key, scroll = false) {
+  if (key === "full") {
+    setRange(key, 0, fullLast);
+  } else if (key.startsWith("phase:")) {
+    const p = phases[+key.split(":")[1]];
+    setRange(key, dates.get(p.start), dates.get(p.end), dates.get(p.anchor));
+  } else if (key.startsWith("month:")) {
+    const m = months[+key.split(":")[1]];
+    setRange(key, dates.get(m.d0), dates.get(m.d1), dates.get(m.d1));
+  }
+  if (scroll) byId("replay").scrollIntoView();
+}
+
+function nearby(i) {
+  const a = Math.max(0, i - 9);
+  const b = Math.min(fullLast, i + 10);
+  let option = calendar.querySelector("option[value='around']");
+  if (!option) {
+    option = document.createElement("option");
+    option.value = "around";
+    calendar.add(option);
+  }
+  option.textContent = "节点前后 " + md(days[i].d);
+  setRange("around", a, b, i);
+}
+
+function lockPoint(i, eventId, scroll = false) {
+  state.point = i;
+  state.hover = null;
+  state.event = eventId;
+  if (i < state.start || i > state.end) nearby(i);
+  else {
+    renderInspector();
+    setSelectedEvent(scroll);
+    requestDraw();
+  }
+}
+
+function showNode(d, zoom) {
+  const i = dates.get(d);
+  lockPoint(i, events.findIndex(event => event.d === d), true);
+  if (zoom) nearby(i);
+  byId("replay").scrollIntoView();
+}
+
+function chartPointer(event) {
+  if (!geometry) return null;
+  const bounds = chart.getBoundingClientRect();
+  const x = event.clientX - bounds.left;
+  const y = event.clientY - bounds.top;
+  const {pad, right, markerY, markers, stepX} = geometry;
+  if (x < pad - 5 || x > right + 5) return null;
+  let chosen;
+  if (Math.abs(y - markerY) < 9) {
+    chosen = markers.filter(m => Math.abs(x - m.x) < 8)
+      .sort((a, b) => Math.abs(x - a.x) - Math.abs(x - b.x))[0];
+  }
+  const point = chosen ? dates.get(events[chosen.i].d)
+    : Math.min(state.end, Math.max(state.start, Math.round(state.start + (x - pad) / stepX)));
+  return {point, marker: chosen?.i};
+}
+
+function heat(r) {
+  if (r == null || r === 0) return "";
+  return "background-color:rgba(" + (r > 0 ? "198,91,66," : "51,130,104,")
+    + Math.min(.235, Math.abs(r) / 100 + .035).toFixed(3) + ")";
+}
+
+function sections() {
+  byId("phase-grid").innerHTML = phases.map((p, i) => {
+    const aggregate = p.allAEnd !== p.end ? " · 全 A 到 " + md(p.allAEnd) : "";
+    const sectorDate = p.sectorEnd !== p.end ? " · 行业到 " + md(p.sectorEnd) : "";
+    const rank = a => a.map(([name, r]) => escapeHtml(name) + " " + colored(r, 1)).join("、");
+    const shortStart = i === 0 ? "上年 12/31" : md(p.start);
+    return "<article class='phase-card " + p.tone + "'><header><div><div class='period numbers'>"
+      + shortStart + "–" + md(p.end) + " · " + p.label + "</div><h3>" + escapeHtml(p.title)
+      + "</h3></div><button type='button' class='button' data-range='phase:" + i + "'>查看区间</button></header>"
+      + "<p>" + escapeHtml(p.text) + "</p><p class='test'><b>盘面证据&nbsp; </b>" + escapeHtml(p.test)
+      + "</p><div class='phase-stats numbers'><span>全 A " + colored(p.allAReturn) + aggregate
+      + "</span><span>创业板 " + colored(p.chinext) + "</span><span>日均 " + num(p.volume, 2)
+      + " 万亿元</span><span>B60 " + percent(p.b60Start, 0) + " → " + percent(p.b60End, 0)
+      + "</span></div><div class='sector-row'><span>相对强 " + rank(p.leaders) + "</span><span>相对弱 "
+      + rank(p.laggards) + sectorDate + "</span></div>" + links(p.refs) + "</article>";
+  }).join("");
+  byId("price-cases").innerHTML = cases.map(c => {
+    const d = days[dates.get(c.d)];
+    return "<article><h3>" + escapeHtml(c.title) + "</h3><p class='case-numbers numbers'>" + md(c.d) + " · "
+      + num(d.v, 2) + " 万亿元 · " + num(d.vr, 2) + "× · 上涨 " + percent(d.adv)
+      + "</p><p>" + escapeHtml(c.text) + "</p><button type='button' class='button' data-node='"
+      + c.d + "'>定位 " + md(c.d) + "</button></article>";
+  }).join("");
+  byId("policy-grid").innerHTML = policies.map(p => "<article><h3>" + escapeHtml(p.title) + "</h3><p class='policy-number numbers'>"
+    + escapeHtml(p.number) + "</p><p>" + escapeHtml(p.text) + "</p>" + links(p.refs) + "</article>").join("");
+  byId("month-rows").innerHTML = months.map((m, i) => "<tr><th scope='row'><button type='button' class='month-button' data-range='month:"
+    + i + "'>" + (+m.name.slice(5)) + " 月" + (i === months.length - 1 ? " · 至 " + md(m.d1) : "")
+    + "</button></th>" + m.r.map((r, j) => "<td style='" + heat(r) + "' title='收盘日期 " + m.rDates[j] + "'>"
+      + colored(r) + (m.rDates[j] !== m.d1 ? "†" : "") + "</td>").join("")
+    + "<td>" + num(m.v, 2) + "</td><td>" + percent(m.b60) + "</td></tr>").join("");
+  byId("month-note").textContent = "月度涨跌以上月末收盘为基准。12 月仅含 " + months.at(-1).days
+    + " 个已收盘交易日。† 指数末值截至 " + chineseDay(meta.lastAllA) + "。";
+  byId("method-data").innerHTML =
+    "<p><b>样本与日期</b>　沪深 A 股 00、30、60、68 开头且当日有成交的个股，含 ST 样本。成交额、涨跌家数和广度为这组沪深股票口径，和含北交所或 ETF 的市场统计存在差异。行情取本地 DuckDB 的 index_daily、stock_daily、stock_adj_factor 与 trade_calendar，12 月 2 日通过 Tushare 日线和复权因子补入本报告。行业来自本地同花顺 90 个一级行业日线。</p>"
+    + "<p><b>截点</b>　价格与广度截至 " + chineseDay(meta.last) + "。同花顺全 A 与行业数据截至 "
+    + chineseDay(meta.lastAllA) + "。沪深融资余额及融资买入额取 Tushare 交易所汇总，双市场同日加总，最新为 "
+    + chineseDay(meta.lastMargin) + "。大盘宽基、行业和融资按各自最后有效日期绘制。</p>"
+    + "<p><b>计算</b>　指数均为收盘价格指数。阶段涨跌按两端收盘计算，共用切换日；日均额统计起点之后至终点，各日成交额与此前 20 个交易日均值对照。B20、B60 使用收盘乘复权因子后计算，仅保留观察窗连续、因子齐全的股票。60 日新高、新低比较当日与前 60 个交易日的复权收盘。</p>"
+    + "<p><b>主趋势判定</b>　按事后观察切分，依据全 A 的周线高低点和 60 日均线，再看宽基、成长与广度是否共振。3 月 23 日、5 月 13 日等极值由随后走势确认。行业行情用于描述相对强弱。政策前后的行情用于观察市场反应，单凭时间重合难以识别独立贡献、机构买入身份或金额。</p>"
+    + (meta.fills.length ? "<p><b>历史补值</b>　以次交易日的同指数前收盘补入 " + meta.fills.length
+      + " 个缺口：" + meta.fills.map(([code, d]) => code + " " + md(d)).join("，") + "。</p>" : "");
+  byId("source-list").innerHTML = Object.values(sources).map(([title, url]) =>
+    "<li><a href='" + escapeHtml(url) + "' target='_blank' rel='noopener noreferrer'>" + escapeHtml(title) + "</a></li>").join("");
+}
+
+calendar.innerHTML = "<option value='full'>年内全景</option>"
+  + "<optgroup label='趋势阶段'>" + phases.map((p, i) => "<option value='phase:" + i + "'>"
+    + md(p.start) + "–" + md(p.end) + " " + escapeHtml(p.title) + "</option>").join("") + "</optgroup>"
+  + "<optgroup label='逐月'>" + months.map((m, i) => "<option value='month:" + i + "'>"
+    + (+m.name.slice(5)) + " 月</option>").join("") + "</optgroup>";
+calendar.addEventListener("change", () => {
+  if (calendar.value === "around") nearby(state.point);
+  else chooseRange(calendar.value);
+});
+byId("index-legend").addEventListener("click", event => {
+  const button = event.target.closest("button");
+  if (button) handleLegend(button);
+});
+byId("modes").addEventListener("click", event => {
+  const mode = event.target.closest("button")?.dataset.mode;
+  if (!mode) return;
+  state.mode = mode;
+  for (const button of byId("modes").querySelectorAll("button")) {
+    button.setAttribute("aria-pressed", button.dataset.mode === mode);
+  }
+  requestDraw();
+});
+byId("categories").addEventListener("click", event => {
+  const category = event.target.closest("button")?.dataset.category;
+  if (!category) return;
+  state.category = category;
+  renderEvents();
+  setSelectedEvent(true);
+  requestDraw();
+});
+byId("event-list").addEventListener("click", event => {
+  const button = event.target.closest("[data-event]");
+  if (!button) return;
+  const i = Number(button.dataset.event);
+  lockPoint(dates.get(events[i].d), i);
+});
+byId("inspector").addEventListener("click", event => {
+  if (event.target.id === "around") nearby(state.point);
+});
+document.querySelector("main").addEventListener("click", event => {
+  const button = event.target.closest("button");
+  if (button?.dataset.range) chooseRange(button.dataset.range, true);
+  if (button?.dataset.node) showNode(button.dataset.node, true);
+});
+chart.addEventListener("pointermove", event => {
+  if (event.pointerType === "touch") return;
+  const point = chartPointer(event)?.point ?? null;
+  if (point !== state.hover) {
+    state.hover = point;
+    requestDraw();
+  }
+});
+chart.addEventListener("pointerleave", () => {
+  state.hover = null;
+  requestDraw();
+});
+chart.addEventListener("click", event => {
+  const target = chartPointer(event);
+  if (!target) return;
+  lockPoint(target.point, target.marker ?? events.findIndex(e => dates.get(e.d) === target.point));
+});
+chart.addEventListener("keydown", event => {
+  const time = {ArrowLeft: state.point - 1, ArrowRight: state.point + 1, Home: state.start, End: state.end, Enter: state.point};
+  if (!(event.key in time)) return;
+  event.preventDefault();
+  const i = Math.max(state.start, Math.min(state.end, time[event.key]));
+  lockPoint(i, events.findIndex(e => dates.get(e.d) === i), true);
+});
+
+indicators();
+sections();
+renderLegend();
+renderEvents();
+chooseRange("full");
+drawHero();
+const observer = new ResizeObserver(() => {
+  drawHero();
+  requestDraw();
+});
+observer.observe(chart);
+observer.observe(byId("hero-plot"));
+
+</script>
+</body>
+</html>
